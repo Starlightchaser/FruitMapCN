@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1035" viewBox="0 0 1280 1035" role="img" aria-labelledby="title desc">
+<title id="title">多源资料如何进入同一套产品查询</title>
+<desc id="desc">本地 schema v3 数据架构：原件与候选由维护者和 AI 逐项核对；Excel 经预演校验写入 SQLite，确认补充资料按 UID 关联展示整理；统一可见目录服务列表、统计和地图。四层表示逻辑职责。</desc>
+<metadata>Source: data-architecture.json; SHA256: cd59433ae25e174b66edd0e114e3232d3f41cabb84a903a0307f6f05a65c891c; renderer: render.py</metadata>
+<rect width="1280" height="1035" fill="#FFFFFF"/>
+<text x="48" y="48" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="32" font-weight="600" fill="#193746">多源资料如何进入同一套产品查询</text>
+<polyline points="48,90 1232,90" fill="none" stroke="#8A9B9F" stroke-width="1" stroke-linejoin="round"/>
+<rect x="40" y="125" width="1200" height="160" rx="4" fill="#F8FAFA" stroke="#F8FAFA" stroke-width="1"/>
+<text x="66" y="152" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="25" font-weight="600" fill="#193746">① 资料层</text>
+<rect x="40" y="315" width="1200" height="150" rx="4" fill="#F8FAFA" stroke="#F8FAFA" stroke-width="1"/>
+<text x="66" y="342" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="25" font-weight="600" fill="#193746">② 确认值维护</text>
+<rect x="40" y="495" width="1200" height="315" rx="4" fill="#F8FAFA" stroke="#F8FAFA" stroke-width="1"/>
+<text x="66" y="522" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="25" font-weight="600" fill="#193746">③ 数据处理与服务</text>
+<rect x="40" y="840" width="1200" height="130" rx="4" fill="#F8FAFA" stroke="#F8FAFA" stroke-width="1"/>
+<text x="66" y="867" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="25" font-weight="600" fill="#193746">④ 产品应用</text>
+<polyline points="1030,255 1030,282 650,282 650,365 360,365 360,385" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="360.0,385.0 364.5,374.0 355.5,374.0" fill="#166C68"/>
+<polyline points="650,365 920,365 920,385" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="920.0,385.0 924.5,374.0 915.5,374.0" fill="#166C68"/>
+<polyline points="360,445 360,565" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="360.0,565.0 364.5,554.0 355.5,554.0" fill="#166C68"/>
+<polyline points="480,595 530,595" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="530.0,595.0 519.0,590.5 519.0,599.5" fill="#166C68"/>
+<polyline points="650,625 650,650" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="650.0,650.0 654.5,639.0 645.5,639.0" fill="#166C68"/>
+<polyline points="650,710 650,735" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="650.0,735.0 654.5,724.0 645.5,724.0" fill="#166C68"/>
+<polyline points="920,445 920,680 770,680" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="770.0,680.0 781.0,684.5 781.0,675.5" fill="#166C68"/>
+<polyline points="650,790 650,880 330,880 330,895" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="330.0,895.0 334.5,884.0 325.5,884.0" fill="#166C68"/>
+<polyline points="650,880 650,895" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="650.0,895.0 654.5,884.0 645.5,884.0" fill="#166C68"/>
+<polyline points="650,880 970,880 970,895" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="970.0,895.0 974.5,884.0 965.5,884.0" fill="#166C68"/>
+<polyline points="300,227 370,227" fill="none" stroke="#8A9B9F" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="370.0,227.0 359.0,222.5 359.0,231.5" fill="#8A9B9F"/>
+<polyline points="560,227 620,227" fill="none" stroke="#8A9B9F" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="620.0,227.0 609.0,222.5 609.0,231.5" fill="#8A9B9F"/>
+<polyline points="810,227 880,227" fill="none" stroke="#8A9B9F" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="880.0,227.0 869.0,222.5 869.0,231.5" fill="#8A9B9F"/>
+<rect x="80" y="200" width="220" height="55" rx="4" fill="#F1F3F3" stroke="#F1F3F3" stroke-width="1"/>
+<text x="190.0" y="227.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="19" font-weight="600" fill="#193746">网页 / PDF / 图片 / 表格</text>
+<rect x="370" y="200" width="190" height="55" rx="4" fill="#F1F3F3" stroke="#F1F3F3" stroke-width="1"/>
+<text x="465.0" y="227.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">原件留存</text>
+<rect x="620" y="200" width="190" height="55" rx="4" fill="#F1F3F3" stroke="#F1F3F3" stroke-width="1"/>
+<text x="715.0" y="227.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">信息候选</text>
+<rect x="880" y="200" width="300" height="55" rx="4" fill="#FFFFFF" stroke="#166C68" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="1030.0" y="227.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">人 / AI 逐项核对</text>
+<rect x="230" y="385" width="260" height="60" rx="4" fill="#166C68" stroke="#166C68" stroke-width="1"/>
+<text x="360.0" y="415.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="19" font-weight="600" fill="#FFFFFF">Excel 主表 · 基础属性 / UID</text>
+<rect x="790" y="385" width="260" height="60" rx="4" fill="#166C68" stroke="#166C68" stroke-width="1"/>
+<text x="920.0" y="415.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="600" fill="#FFFFFF">已确认补充资料 · 品种 / 口味</text>
+<rect x="240" y="565" width="240" height="60" rx="4" fill="#E7F1F4" stroke="#E7F1F4" stroke-width="1"/>
+<text x="360.0" y="595.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">预演 / 校验</text>
+<rect x="530" y="565" width="240" height="60" rx="4" fill="#E7F1F4" stroke="#E7F1F4" stroke-width="1"/>
+<text x="650.0" y="595.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" font-weight="600" fill="#193746">SQLite · 主表确认值</text>
+<rect x="530" y="650" width="240" height="60" rx="4" fill="#E7F1F4" stroke="#E7F1F4" stroke-width="1"/>
+<text x="650.0" y="680.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" font-weight="600" fill="#193746">派生整理 / UID关联</text>
+<rect x="530" y="735" width="240" height="55" rx="4" fill="#E7F1F4" stroke="#E7F1F4" stroke-width="1"/>
+<text x="650.0" y="762.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">统一可见目录</text>
+<text x="1060" y="560" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400" fill="#566A72">补充资料按UID关联</text>
+<rect x="220" y="895" width="220" height="55" rx="4" fill="#FFFFFF" stroke="#8A9B9F" stroke-width="1"/>
+<text x="330.0" y="922.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">列表</text>
+<rect x="540" y="895" width="220" height="55" rx="4" fill="#FFFFFF" stroke="#8A9B9F" stroke-width="1"/>
+<text x="650.0" y="922.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">统计</text>
+<rect x="860" y="895" width="220" height="55" rx="4" fill="#FFFFFF" stroke="#8A9B9F" stroke-width="1"/>
+<text x="970.0" y="922.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">地图</text>
+<text x="210" y="1000" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400" fill="#566A72">灰：原件与候选</text>
+<text x="555" y="1000" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400" fill="#166C68">青绿：确认数据</text>
+<text x="955" y="1000" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="18" font-weight="400" fill="#566A72">浅蓝：生成与查询结果</text>
+</svg>

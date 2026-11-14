@@ -1,0 +1,344 @@
+{
+  "title": "人参果 → 西街口人参果：名称采用，月份状态保留",
+  "description": "已执行的西街口人参果案例：报道支持地方称谓，名称与来源据此更新；原记录 UID、类目、地域及估算月份保留，具体品种和口味待补。",
+  "width": 1440,
+  "height": 690,
+  "publication_scope": "public",
+  "render_with": "python docs/diagrams/render.py docs/diagrams/source-to-record.json",
+  "elements": [
+    {
+      "type": "text",
+      "x": 48,
+      "y": 48,
+      "text": "人参果 → 西街口人参果：名称采用，月份状态保留",
+      "size": 32,
+      "tone": "ink",
+      "bold": true,
+      "align": "start"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          48,
+          90
+        ],
+        [
+          1392,
+          90
+        ]
+      ],
+      "tone": "line",
+      "arrow": false,
+      "width": 1
+    },
+    {
+      "type": "box",
+      "x": 60,
+      "y": 145,
+      "w": 400,
+      "h": 450,
+      "lines": [],
+      "fill": "white",
+      "stroke": "line",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "box",
+      "x": 60,
+      "y": 145,
+      "w": 400,
+      "h": 70,
+      "lines": [
+        "BEFORE · 输入与原记录"
+      ],
+      "fill": "source",
+      "stroke": "source",
+      "tone": "ink",
+      "size": 23
+    },
+    {
+      "type": "box",
+      "x": 520,
+      "y": 145,
+      "w": 400,
+      "h": 450,
+      "lines": [],
+      "fill": "white",
+      "stroke": "line",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "box",
+      "x": 520,
+      "y": 145,
+      "w": 400,
+      "h": 70,
+      "lines": [
+        "PROCESS · 逐项核验"
+      ],
+      "fill": "derived",
+      "stroke": "derived",
+      "tone": "ink",
+      "size": 23
+    },
+    {
+      "type": "box",
+      "x": 980,
+      "y": 145,
+      "w": 400,
+      "h": 450,
+      "lines": [],
+      "fill": "white",
+      "stroke": "line",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "box",
+      "x": 980,
+      "y": 145,
+      "w": 400,
+      "h": 70,
+      "lines": [
+        "AFTER · 确认记录"
+      ],
+      "fill": "source",
+      "stroke": "source",
+      "tone": "ink",
+      "size": 23
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          460,
+          370
+        ],
+        [
+          520,
+          370
+        ]
+      ],
+      "tone": "teal",
+      "arrow": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          920,
+          370
+        ],
+        [
+          980,
+          370
+        ]
+      ],
+      "tone": "teal",
+      "arrow": true
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 253,
+      "text": "云南网 · 2022-02-18",
+      "size": 21,
+      "tone": "ink",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 294,
+      "text": "报道：西街口人参果及产地背景",
+      "size": 21,
+      "tone": "ink",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 335,
+      "text": "原产品名：人参果",
+      "size": 21,
+      "tone": "ink",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 376,
+      "text": "原类型：普通水果名",
+      "size": 21,
+      "tone": "ink",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 417,
+      "text": "月份：8-11月（估算）",
+      "size": 21,
+      "tone": "ink",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 472,
+      "text": "https://society.yunnan.cn/system/",
+      "size": 19,
+      "tone": "ink",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 80,
+      "y": 500,
+      "text": "2022/02/18/031928810.shtml",
+      "size": 19,
+      "tone": "ink",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 253,
+      "text": "名称：地方称谓有原文依据",
+      "size": 21,
+      "tone": "teal",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 306,
+      "text": "地域：匹配石林西街口对象",
+      "size": 21,
+      "tone": "teal",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 359,
+      "text": "品种：本条品种依据不足",
+      "size": 21,
+      "tone": "amber",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 412,
+      "text": "月份：本报道未支持区间",
+      "size": 21,
+      "tone": "amber",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 465,
+      "text": "口味：本报道未提供描述",
+      "size": 21,
+      "tone": "amber",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 540,
+      "y": 530,
+      "text": "采用名称；其余分别保留",
+      "size": 21,
+      "tone": "ink",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 1000,
+      "y": 253,
+      "text": "名称：西街口人参果",
+      "size": 21,
+      "tone": "teal",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 1000,
+      "y": 306,
+      "text": "类型：地方产品名",
+      "size": 21,
+      "tone": "teal",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 1000,
+      "y": 359,
+      "text": "UID：沿用原记录编号",
+      "size": 21,
+      "tone": "ink",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 1000,
+      "y": 412,
+      "text": "月份：8-11月，仍为估算",
+      "size": 21,
+      "tone": "ink",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 1000,
+      "y": 465,
+      "text": "具体品种 / 口味：待补",
+      "size": 21,
+      "tone": "amber",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 1000,
+      "y": 530,
+      "text": "主要名称出处及历史已更新",
+      "size": 21,
+      "tone": "ink",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 720,
+      "y": 640,
+      "text": "2026-10-31 本地执行 · 2026-11-14 只读复核",
+      "size": 21,
+      "tone": "muted",
+      "bold": false,
+      "align": "middle"
+    }
+  ]
+}

@@ -2,4 +2,10 @@
 *.png binary
 *.geojson -text
 AGENTS.md export-ignore
+docs/DATA-MANAGEMENT.md export-ignore
+docs/DATA-PIPELINE.md export-ignore
+docs/diagrams/data-pipeline.* export-ignore
+docs/diagrams/*.json text eol=lf
+docs/diagrams/*.svg text eol=lf
+docs/diagrams/*.py text eol=lf
 *.jpg binary

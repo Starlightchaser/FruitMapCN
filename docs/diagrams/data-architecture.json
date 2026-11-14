@@ -1,0 +1,578 @@
+{
+  "title": "多源资料如何进入同一套产品查询",
+  "description": "本地 schema v3 数据架构：原件与候选由维护者和 AI 逐项核对；Excel 经预演校验写入 SQLite，确认补充资料按 UID 关联展示整理；统一可见目录服务列表、统计和地图。四层表示逻辑职责。",
+  "width": 1280,
+  "height": 1035,
+  "publication_scope": "public",
+  "render_with": "python docs/diagrams/render.py docs/diagrams/data-architecture.json",
+  "elements": [
+    {
+      "type": "text",
+      "x": 48,
+      "y": 48,
+      "text": "多源资料如何进入同一套产品查询",
+      "size": 32,
+      "tone": "ink",
+      "bold": true,
+      "align": "start"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          48,
+          90
+        ],
+        [
+          1232,
+          90
+        ]
+      ],
+      "tone": "line",
+      "arrow": false,
+      "width": 1
+    },
+    {
+      "type": "box",
+      "x": 40,
+      "y": 125,
+      "w": 1200,
+      "h": 160,
+      "lines": [],
+      "fill": "layer",
+      "stroke": "layer",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "text",
+      "x": 66,
+      "y": 152,
+      "text": "① 资料层",
+      "size": 25,
+      "tone": "ink",
+      "bold": true,
+      "align": "start"
+    },
+    {
+      "type": "box",
+      "x": 40,
+      "y": 315,
+      "w": 1200,
+      "h": 150,
+      "lines": [],
+      "fill": "layer",
+      "stroke": "layer",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "text",
+      "x": 66,
+      "y": 342,
+      "text": "② 确认值维护",
+      "size": 25,
+      "tone": "ink",
+      "bold": true,
+      "align": "start"
+    },
+    {
+      "type": "box",
+      "x": 40,
+      "y": 495,
+      "w": 1200,
+      "h": 315,
+      "lines": [],
+      "fill": "layer",
+      "stroke": "layer",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "text",
+      "x": 66,
+      "y": 522,
+      "text": "③ 数据处理与服务",
+      "size": 25,
+      "tone": "ink",
+      "bold": true,
+      "align": "start"
+    },
+    {
+      "type": "box",
+      "x": 40,
+      "y": 840,
+      "w": 1200,
+      "h": 130,
+      "lines": [],
+      "fill": "layer",
+      "stroke": "layer",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "text",
+      "x": 66,
+      "y": 867,
+      "text": "④ 产品应用",
+      "size": 25,
+      "tone": "ink",
+      "bold": true,
+      "align": "start"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          1030,
+          255
+        ],
+        [
+          1030,
+          282
+        ],
+        [
+          650,
+          282
+        ],
+        [
+          650,
+          365
+        ],
+        [
+          360,
+          365
+        ],
+        [
+          360,
+          385
+        ]
+      ],
+      "tone": "teal",
+      "arrow": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          650,
+          365
+        ],
+        [
+          920,
+          365
+        ],
+        [
+          920,
+          385
+        ]
+      ],
+      "tone": "teal",
+      "arrow": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          360,
+          445
+        ],
+        [
+          360,
+          565
+        ]
+      ],
+      "tone": "teal",
+      "arrow": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          480,
+          595
+        ],
+        [
+          530,
+          595
+        ]
+      ],
+      "tone": "teal",
+      "arrow": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          650,
+          625
+        ],
+        [
+          650,
+          650
+        ]
+      ],
+      "tone": "teal",
+      "arrow": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          650,
+          710
+        ],
+        [
+          650,
+          735
+        ]
+      ],
+      "tone": "teal",
+      "arrow": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          920,
+          445
+        ],
+        [
+          920,
+          680
+        ],
+        [
+          770,
+          680
+        ]
+      ],
+      "tone": "teal",
+      "arrow": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          650,
+          790
+        ],
+        [
+          650,
+          880
+        ],
+        [
+          330,
+          880
+        ],
+        [
+          330,
+          895
+        ]
+      ],
+      "tone": "teal",
+      "arrow": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          650,
+          880
+        ],
+        [
+          650,
+          895
+        ]
+      ],
+      "tone": "teal",
+      "arrow": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          650,
+          880
+        ],
+        [
+          970,
+          880
+        ],
+        [
+          970,
+          895
+        ]
+      ],
+      "tone": "teal",
+      "arrow": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          300,
+          227
+        ],
+        [
+          370,
+          227
+        ]
+      ],
+      "tone": "line",
+      "arrow": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          560,
+          227
+        ],
+        [
+          620,
+          227
+        ]
+      ],
+      "tone": "line",
+      "arrow": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          810,
+          227
+        ],
+        [
+          880,
+          227
+        ]
+      ],
+      "tone": "line",
+      "arrow": true
+    },
+    {
+      "type": "box",
+      "x": 80,
+      "y": 200,
+      "w": 220,
+      "h": 55,
+      "lines": [
+        "网页 / PDF / 图片 / 表格"
+      ],
+      "fill": "source",
+      "stroke": "source",
+      "tone": "ink",
+      "size": 19
+    },
+    {
+      "type": "box",
+      "x": 370,
+      "y": 200,
+      "w": 190,
+      "h": 55,
+      "lines": [
+        "原件留存"
+      ],
+      "fill": "source",
+      "stroke": "source",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "box",
+      "x": 620,
+      "y": 200,
+      "w": 190,
+      "h": 55,
+      "lines": [
+        "信息候选"
+      ],
+      "fill": "source",
+      "stroke": "source",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "box",
+      "x": 880,
+      "y": 200,
+      "w": 300,
+      "h": 55,
+      "lines": [
+        "人 / AI 逐项核对"
+      ],
+      "fill": "white",
+      "stroke": "teal",
+      "tone": "ink",
+      "size": 22,
+      "dash": true
+    },
+    {
+      "type": "box",
+      "x": 230,
+      "y": 385,
+      "w": 260,
+      "h": 60,
+      "lines": [
+        "Excel 主表 · 基础属性 / UID"
+      ],
+      "fill": "confirmed",
+      "stroke": "confirmed",
+      "tone": "white",
+      "size": 19
+    },
+    {
+      "type": "box",
+      "x": 790,
+      "y": 385,
+      "w": 260,
+      "h": 60,
+      "lines": [
+        "已确认补充资料 · 品种 / 口味"
+      ],
+      "fill": "confirmed",
+      "stroke": "confirmed",
+      "tone": "white",
+      "size": 18
+    },
+    {
+      "type": "box",
+      "x": 240,
+      "y": 565,
+      "w": 240,
+      "h": 60,
+      "lines": [
+        "预演 / 校验"
+      ],
+      "fill": "derived",
+      "stroke": "derived",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "box",
+      "x": 530,
+      "y": 565,
+      "w": 240,
+      "h": 60,
+      "lines": [
+        "SQLite · 主表确认值"
+      ],
+      "fill": "derived",
+      "stroke": "derived",
+      "tone": "ink",
+      "size": 20
+    },
+    {
+      "type": "box",
+      "x": 530,
+      "y": 650,
+      "w": 240,
+      "h": 60,
+      "lines": [
+        "派生整理 / UID关联"
+      ],
+      "fill": "derived",
+      "stroke": "derived",
+      "tone": "ink",
+      "size": 20
+    },
+    {
+      "type": "box",
+      "x": 530,
+      "y": 735,
+      "w": 240,
+      "h": 55,
+      "lines": [
+        "统一可见目录"
+      ],
+      "fill": "derived",
+      "stroke": "derived",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "text",
+      "x": 1060,
+      "y": 560,
+      "text": "补充资料按UID关联",
+      "size": 18,
+      "tone": "muted",
+      "bold": false,
+      "align": "middle"
+    },
+    {
+      "type": "box",
+      "x": 220,
+      "y": 895,
+      "w": 220,
+      "h": 55,
+      "lines": [
+        "列表"
+      ],
+      "fill": "white",
+      "stroke": "line",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "box",
+      "x": 540,
+      "y": 895,
+      "w": 220,
+      "h": 55,
+      "lines": [
+        "统计"
+      ],
+      "fill": "white",
+      "stroke": "line",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "box",
+      "x": 860,
+      "y": 895,
+      "w": 220,
+      "h": 55,
+      "lines": [
+        "地图"
+      ],
+      "fill": "white",
+      "stroke": "line",
+      "tone": "ink",
+      "size": 22
+    },
+    {
+      "type": "text",
+      "x": 210,
+      "y": 1000,
+      "text": "灰：原件与候选",
+      "size": 18,
+      "tone": "muted",
+      "bold": false,
+      "align": "middle"
+    },
+    {
+      "type": "text",
+      "x": 555,
+      "y": 1000,
+      "text": "青绿：确认数据",
+      "size": 18,
+      "tone": "teal",
+      "bold": false,
+      "align": "middle"
+    },
+    {
+      "type": "text",
+      "x": 955,
+      "y": 1000,
+      "text": "浅蓝：生成与查询结果",
+      "size": 18,
+      "tone": "muted",
+      "bold": false,
+      "align": "middle"
+    }
+  ]
+}

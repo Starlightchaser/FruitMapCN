@@ -2,7 +2,7 @@
 
 ## 环境与结构
 
-React 19 + TypeScript + Vite 7 负责桌面界面，FastAPI 同域提供 API 和构建产物，SQLite 保存原始记录与派生清理层。无需付费数据库或地图 Key。建议 Python 3.11+、Node.js 22.12+、pnpm 10+；依赖分别锁定在 `backend/requirements.lock.txt` 和 `frontend/pnpm-lock.yaml`。
+本说明对应当前公开源码 v0.1.0。React 19、TypeScript 和 Vite 7 负责桌面界面，FastAPI 同域提供 API 和构建产物，SQLite schema v2 保存导入记录与派生清理层。本地 schema v3 迭代的数据架构、设计取舍和验证证据见[工程案例报告](DATA-ENGINEERING.md)。建议 Python 3.11+、Node.js 22.12+、pnpm 10+；依赖分别锁定在 `backend/requirements.lock.txt` 和 `frontend/pnpm-lock.yaml`。
 
 安装步骤见根目录 README 和 CMD-GUIDE。前后端开发分别打开两个终端：
 
@@ -32,6 +32,8 @@ python scripts/check_release.py
 公开包中的测试使用合成夹具验证导入、月份解析、查询、清理、迁移、访问控制和地图交互。依赖维护者私有主表的两项集成测试，在未提供该文件时会跳过；不会因此下载替代数据。省级气泡测试使用仓库中的原始地图边界。
 
 ## API
+
+列表、统计和地图使用同一目录与筛选逻辑；详情返回记录及其来源。原件与业务文件由维护者本地保存。
 
 | 路径 | 内容 |
 | --- | --- |

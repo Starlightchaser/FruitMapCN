@@ -37,7 +37,7 @@ __pycache__/
 # Publish only reviewed documentation; source conversations and old HTML embed data.
 /docs/**
 !/docs/USER-GUIDE.md
-!/docs/DATA-MANAGEMENT.md
+!/docs/DATA-ENGINEERING.md
 !/docs/DEVELOPMENT.md
 !/docs/MAP-NOTES.md
 !/docs/screenshots/
@@ -46,6 +46,15 @@ __pycache__/
 !/docs/screenshots/02-season.jpg
 !/docs/screenshots/03-detail.jpg
 !/docs/screenshots/04-national.jpg
+!/docs/diagrams/
+/docs/diagrams/*
+!/docs/diagrams/data-architecture.json
+!/docs/diagrams/data-architecture.svg
+!/docs/diagrams/data-architecture.png
+!/docs/diagrams/source-to-record.json
+!/docs/diagrams/source-to-record.svg
+!/docs/diagrams/source-to-record.png
+!/docs/diagrams/render.py
 /task_plan.md
 /findings.md
 /progress.md
