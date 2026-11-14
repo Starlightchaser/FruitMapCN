@@ -11,9 +11,11 @@ ROOT_FILES = {
     '.editorconfig', '.env.example', '.gitignore', '.gitattributes', 'AGENTS.md',
     'README.md', 'CMD-GUIDE.md', 'CHANGELOG.md', 'Start-FruitMap.cmd', 'Start-FruitMap.ps1',
 }
-DOCS = {'USER-GUIDE.md', 'DATA-ENGINEERING.md', 'DEVELOPMENT.md', 'MAP-NOTES.md'}
+DOCS = {'USER-GUIDE.md', 'DATA-ENGINEERING.md', 'PRODUCT-ANALYSIS.md', 'DEVELOPMENT.md', 'MAP-NOTES.md'}
 DIAGRAMS = {'data-architecture.json', 'data-architecture.svg', 'data-architecture.png',
-            'source-to-record.json', 'source-to-record.svg', 'source-to-record.png', 'render.py'}
+            'source-to-record.json', 'source-to-record.svg', 'source-to-record.png', 'render.py',
+            'product-reasoning.json', 'product-reasoning.svg', 'product-reasoning.png',
+            'consumer-journey.json', 'consumer-journey.svg', 'consumer-journey.png'}
 SHOTS = {'01-overview.jpg', '02-season.jpg', '03-detail.jpg', '04-national.jpg'}
 
 

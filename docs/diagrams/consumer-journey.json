@@ -1,0 +1,240 @@
+{
+  "title": "一次选果如何连接下一次选择",
+  "description": "当前应用支持发现当月候选与理解产区、品种、风味和来源；购买在外部渠道发生。记录体验及下一季找回为规划能力，以虚线暖色区分，回到下一次查询的持续使用价值仍需验证。",
+  "width": 1280,
+  "height": 630,
+  "publication_scope": "public",
+  "render_with": "python docs/diagrams/render.py docs/diagrams/consumer-journey.json",
+  "elements": [
+    {
+      "type": "text",
+      "x": 48,
+      "y": 47,
+      "text": "一次选果，如何连接下一次选择",
+      "size": 32,
+      "tone": "ink",
+      "bold": true,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 48,
+      "y": 95,
+      "text": "青绿：当前支持",
+      "size": 21,
+      "tone": "teal",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 390,
+      "y": 95,
+      "text": "灰白：外部购买渠道",
+      "size": 21,
+      "tone": "muted",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 820,
+      "y": 95,
+      "text": "暖色：规划中的能力",
+      "size": 21,
+      "tone": "amber",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "box",
+      "x": 40,
+      "y": 145,
+      "w": 360,
+      "h": 130,
+      "lines": [
+        "发现本月候选",
+        "月份 / 类目 / 口味筛选"
+      ],
+      "fill": "confirmed",
+      "tone": "white",
+      "stroke": "confirmed",
+      "size": 24,
+      "gap": 33,
+      "dash": false
+    },
+    {
+      "type": "box",
+      "x": 460,
+      "y": 145,
+      "w": 360,
+      "h": 130,
+      "lines": [
+        "理解差异与依据",
+        "产区、品种与风味资料"
+      ],
+      "fill": "confirmed",
+      "tone": "white",
+      "stroke": "confirmed",
+      "size": 24,
+      "gap": 33,
+      "dash": false
+    },
+    {
+      "type": "box",
+      "x": 880,
+      "y": 145,
+      "w": 360,
+      "h": 130,
+      "lines": [
+        "在自己的渠道选择",
+        "购买发生在工具之外"
+      ],
+      "fill": "source",
+      "tone": "ink",
+      "stroke": "line",
+      "size": 24,
+      "gap": 33,
+      "dash": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          400,
+          210
+        ],
+        [
+          460,
+          210
+        ]
+      ],
+      "arrow": true,
+      "tone": "teal",
+      "dash": false,
+      "width": 2
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          820,
+          210
+        ],
+        [
+          880,
+          210
+        ]
+      ],
+      "arrow": true,
+      "tone": "line",
+      "dash": false,
+      "width": 2
+    },
+    {
+      "type": "box",
+      "x": 750,
+      "y": 350,
+      "w": 490,
+      "h": 135,
+      "lines": [
+        "记录实际体验",
+        "喜欢与不喜欢 / 成熟度等背景"
+      ],
+      "fill": "pending",
+      "tone": "amber",
+      "stroke": "amber",
+      "size": 24,
+      "gap": 33,
+      "dash": true
+    },
+    {
+      "type": "box",
+      "x": 40,
+      "y": 350,
+      "w": 620,
+      "h": 135,
+      "lines": [
+        "下一季找回",
+        "主动记录与收藏，形成再次选择的线索"
+      ],
+      "fill": "pending",
+      "tone": "amber",
+      "stroke": "amber",
+      "size": 24,
+      "gap": 33,
+      "dash": true
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          1060,
+          275
+        ],
+        [
+          1060,
+          350
+        ]
+      ],
+      "arrow": true,
+      "tone": "amber",
+      "dash": true,
+      "width": 2
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          750,
+          417
+        ],
+        [
+          660,
+          417
+        ]
+      ],
+      "arrow": true,
+      "tone": "amber",
+      "dash": true,
+      "width": 2
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          220,
+          350
+        ],
+        [
+          220,
+          275
+        ]
+      ],
+      "arrow": true,
+      "tone": "amber",
+      "dash": true,
+      "width": 2
+    },
+    {
+      "type": "text",
+      "x": 48,
+      "y": 550,
+      "text": "当前完成筛选、地图联动与资料解释；个人记录、跨季找回及店铺线索尚未实现。",
+      "size": 22,
+      "tone": "muted",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 48,
+      "y": 589,
+      "text": "验证顺序：能否缩小候选 → 是否理解依据 → 下一次是否愿意回来查询。",
+      "size": 22,
+      "tone": "muted",
+      "bold": false,
+      "align": "start"
+    }
+  ]
+}

@@ -38,6 +38,7 @@ __pycache__/
 /docs/**
 !/docs/USER-GUIDE.md
 !/docs/DATA-ENGINEERING.md
+!/docs/PRODUCT-ANALYSIS.md
 !/docs/DEVELOPMENT.md
 !/docs/MAP-NOTES.md
 !/docs/screenshots/
@@ -54,6 +55,12 @@ __pycache__/
 !/docs/diagrams/source-to-record.json
 !/docs/diagrams/source-to-record.svg
 !/docs/diagrams/source-to-record.png
+!/docs/diagrams/product-reasoning.json
+!/docs/diagrams/product-reasoning.svg
+!/docs/diagrams/product-reasoning.png
+!/docs/diagrams/consumer-journey.json
+!/docs/diagrams/consumer-journey.svg
+!/docs/diagrams/consumer-journey.png
 !/docs/diagrams/render.py
 /task_plan.md
 /findings.md

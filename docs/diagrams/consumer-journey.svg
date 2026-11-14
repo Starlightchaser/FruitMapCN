@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="630" viewBox="0 0 1280 630" role="img" aria-labelledby="title desc">
+<title id="title">一次选果如何连接下一次选择</title>
+<desc id="desc">当前应用支持发现当月候选与理解产区、品种、风味和来源；购买在外部渠道发生。记录体验及下一季找回为规划能力，以虚线暖色区分，回到下一次查询的持续使用价值仍需验证。</desc>
+<metadata>Source: consumer-journey.json; SHA256: f02fbabf8f1ee6526f9fa3d9f446973e77dec6600901edeb0b8d24db4ce61332; renderer: render.py</metadata>
+<rect width="1280" height="630" fill="#FFFFFF"/>
+<text x="48" y="47" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="32" font-weight="600" fill="#193746">一次选果，如何连接下一次选择</text>
+<text x="48" y="95" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="21" font-weight="400" fill="#166C68">青绿：当前支持</text>
+<text x="390" y="95" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="21" font-weight="400" fill="#566A72">灰白：外部购买渠道</text>
+<text x="820" y="95" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="21" font-weight="400" fill="#A66D24">暖色：规划中的能力</text>
+<rect x="40" y="145" width="360" height="130" rx="4" fill="#166C68" stroke="#166C68" stroke-width="1"/>
+<text x="220.0" y="193.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">发现本月候选</text>
+<text x="220.0" y="226.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">月份 / 类目 / 口味筛选</text>
+<rect x="460" y="145" width="360" height="130" rx="4" fill="#166C68" stroke="#166C68" stroke-width="1"/>
+<text x="640.0" y="193.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">理解差异与依据</text>
+<text x="640.0" y="226.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="24" font-weight="600" fill="#FFFFFF">产区、品种与风味资料</text>
+<rect x="880" y="145" width="360" height="130" rx="4" fill="#F1F3F3" stroke="#8A9B9F" stroke-width="1"/>
+<text x="1060.0" y="193.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="24" font-weight="600" fill="#193746">在自己的渠道选择</text>
+<text x="1060.0" y="226.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="24" font-weight="600" fill="#193746">购买发生在工具之外</text>
+<polyline points="400,210 460,210" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="460.0,210.0 449.0,205.5 449.0,214.5" fill="#166C68"/>
+<polyline points="820,210 880,210" fill="none" stroke="#8A9B9F" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="880.0,210.0 869.0,205.5 869.0,214.5" fill="#8A9B9F"/>
+<rect x="750" y="350" width="490" height="135" rx="4" fill="#FAF1E3" stroke="#A66D24" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="995.0" y="401.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="24" font-weight="600" fill="#A66D24">记录实际体验</text>
+<text x="995.0" y="434.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="24" font-weight="600" fill="#A66D24">喜欢与不喜欢 / 成熟度等背景</text>
+<rect x="40" y="350" width="620" height="135" rx="4" fill="#FAF1E3" stroke="#A66D24" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="350.0" y="401.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="24" font-weight="600" fill="#A66D24">下一季找回</text>
+<text x="350.0" y="434.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="24" font-weight="600" fill="#A66D24">主动记录与收藏，形成再次选择的线索</text>
+<polyline points="1060,275 1060,350" fill="none" stroke="#A66D24" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<polygon points="1060.0,350.0 1064.5,339.0 1055.5,339.0" fill="#A66D24"/>
+<polyline points="750,417 660,417" fill="none" stroke="#A66D24" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<polygon points="660.0,417.0 671.0,421.5 671.0,412.5" fill="#A66D24"/>
+<polyline points="220,350 220,275" fill="none" stroke="#A66D24" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<polygon points="220.0,275.0 215.5,286.0 224.5,286.0" fill="#A66D24"/>
+<text x="48" y="550" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="400" fill="#566A72">当前完成筛选、地图联动与资料解释；个人记录、跨季找回及店铺线索尚未实现。</text>
+<text x="48" y="589" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="400" fill="#566A72">验证顺序：能否缩小候选 → 是否理解依据 → 下一次是否愿意回来查询。</text>
+</svg>

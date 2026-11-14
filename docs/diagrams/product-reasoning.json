@@ -1,0 +1,331 @@
+{
+  "title": "从相邻产品到 FruitMap 的定位与取舍",
+  "description": "依次明确用户、比较任务、提炼经验、确定范围和设计验证。四个产品分别提供供给理解、概览取舍、详情层次与消费者时令入口的参考。当前先做好查询，记录、跨季找回与店铺线索属于后续验证。",
+  "width": 1280,
+  "height": 700,
+  "publication_scope": "public",
+  "render_with": "python docs/diagrams/render.py docs/diagrams/product-reasoning.json",
+  "elements": [
+    {
+      "type": "text",
+      "x": 48,
+      "y": 47,
+      "text": "从相邻产品到 FruitMap 的定位与取舍",
+      "size": 32,
+      "tone": "ink",
+      "bold": true,
+      "align": "start"
+    },
+    {
+      "type": "text",
+      "x": 48,
+      "y": 87,
+      "text": "分析方法 → 观察样本 → 产品决定 → 使用验证",
+      "size": 21,
+      "tone": "muted",
+      "bold": false,
+      "align": "start"
+    },
+    {
+      "type": "box",
+      "x": 40,
+      "y": 128,
+      "w": 216,
+      "h": 125,
+      "lines": [
+        "01 服务谁",
+        "日常选果的人"
+      ],
+      "fill": "derived",
+      "tone": "ink",
+      "stroke": "teal",
+      "size": 22,
+      "gap": 33,
+      "dash": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          256,
+          190
+        ],
+        [
+          286,
+          190
+        ]
+      ],
+      "arrow": true,
+      "tone": "teal",
+      "dash": false,
+      "width": 2
+    },
+    {
+      "type": "box",
+      "x": 286,
+      "y": 128,
+      "w": 216,
+      "h": 125,
+      "lines": [
+        "02 比任务",
+        "采购 / 生产 / 消费"
+      ],
+      "fill": "derived",
+      "tone": "ink",
+      "stroke": "teal",
+      "size": 22,
+      "gap": 33,
+      "dash": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          502,
+          190
+        ],
+        [
+          532,
+          190
+        ]
+      ],
+      "arrow": true,
+      "tone": "teal",
+      "dash": false,
+      "width": 2
+    },
+    {
+      "type": "box",
+      "x": 532,
+      "y": 128,
+      "w": 216,
+      "h": 125,
+      "lines": [
+        "03 找经验",
+        "概览 / 详情 / 时令"
+      ],
+      "fill": "derived",
+      "tone": "ink",
+      "stroke": "teal",
+      "size": 22,
+      "gap": 33,
+      "dash": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          748,
+          190
+        ],
+        [
+          778,
+          190
+        ]
+      ],
+      "arrow": true,
+      "tone": "teal",
+      "dash": false,
+      "width": 2
+    },
+    {
+      "type": "box",
+      "x": 778,
+      "y": 128,
+      "w": 216,
+      "h": 125,
+      "lines": [
+        "04 作取舍",
+        "先查询，再延伸"
+      ],
+      "fill": "derived",
+      "tone": "ink",
+      "stroke": "teal",
+      "size": 22,
+      "gap": 33,
+      "dash": false
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          994,
+          190
+        ],
+        [
+          1024,
+          190
+        ]
+      ],
+      "arrow": true,
+      "tone": "teal",
+      "dash": false,
+      "width": 2
+    },
+    {
+      "type": "box",
+      "x": 1024,
+      "y": 128,
+      "w": 216,
+      "h": 125,
+      "lines": [
+        "05 定验证",
+        "选得明白 / 再来查"
+      ],
+      "fill": "derived",
+      "tone": "ink",
+      "stroke": "teal",
+      "size": 22,
+      "gap": 33,
+      "dash": false
+    },
+    {
+      "type": "text",
+      "x": 48,
+      "y": 293,
+      "text": "把不同产品放回各自服务的任务中观察",
+      "size": 23,
+      "tone": "ink",
+      "bold": true,
+      "align": "start"
+    },
+    {
+      "type": "box",
+      "x": 40,
+      "y": 323,
+      "w": 1200,
+      "h": 130,
+      "lines": [],
+      "fill": "layer",
+      "tone": "ink",
+      "stroke": "layer",
+      "size": 23,
+      "gap": 33,
+      "dash": false
+    },
+    {
+      "type": "text",
+      "x": 190,
+      "y": 363,
+      "text": "iFresh / 亚果会",
+      "size": 23,
+      "tone": "teal",
+      "bold": true,
+      "align": "middle"
+    },
+    {
+      "type": "text",
+      "x": 190,
+      "y": 408,
+      "text": "供给与渠道的理解",
+      "size": 23,
+      "tone": "ink",
+      "bold": false,
+      "align": "middle"
+    },
+    {
+      "type": "text",
+      "x": 490,
+      "y": 363,
+      "text": "丰达集配",
+      "size": 23,
+      "tone": "teal",
+      "bold": true,
+      "align": "middle"
+    },
+    {
+      "type": "text",
+      "x": 490,
+      "y": 408,
+      "text": "概览与信息取舍",
+      "size": 23,
+      "tone": "ink",
+      "bold": false,
+      "align": "middle"
+    },
+    {
+      "type": "text",
+      "x": 790,
+      "y": 363,
+      "text": "识农 AI",
+      "size": 23,
+      "tone": "teal",
+      "bold": true,
+      "align": "middle"
+    },
+    {
+      "type": "text",
+      "x": 790,
+      "y": 408,
+      "text": "详情层次与背景",
+      "size": 23,
+      "tone": "ink",
+      "bold": false,
+      "align": "middle"
+    },
+    {
+      "type": "text",
+      "x": 1090,
+      "y": 363,
+      "text": "Seasonal Food Guide",
+      "size": 22,
+      "tone": "teal",
+      "bold": true,
+      "align": "middle"
+    },
+    {
+      "type": "text",
+      "x": 1090,
+      "y": 408,
+      "text": "消费者的时令入口",
+      "size": 23,
+      "tone": "ink",
+      "bold": false,
+      "align": "middle"
+    },
+    {
+      "type": "line",
+      "points": [
+        [
+          640,
+          453
+        ],
+        [
+          640,
+          500
+        ]
+      ],
+      "arrow": true,
+      "tone": "teal",
+      "dash": false,
+      "width": 2
+    },
+    {
+      "type": "box",
+      "x": 40,
+      "y": 500,
+      "w": 1200,
+      "h": 120,
+      "lines": [
+        "FruitMap：按月份与风味理解水果，让下一次选择有据可寻",
+        "当前先做好查询；记录、跨季找回与店铺线索分阶段验证"
+      ],
+      "fill": "confirmed",
+      "tone": "white",
+      "stroke": "confirmed",
+      "size": 25,
+      "gap": 33,
+      "dash": false
+    },
+    {
+      "type": "text",
+      "x": 48,
+      "y": 661,
+      "text": "依据公开资料与用户截图形成判断；不以收录数量代替质量，不将规划算作现有能力。",
+      "size": 20,
+      "tone": "muted",
+      "bold": false,
+      "align": "start"
+    }
+  ]
+}

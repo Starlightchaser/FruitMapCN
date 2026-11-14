@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="700" viewBox="0 0 1280 700" role="img" aria-labelledby="title desc">
+<title id="title">从相邻产品到 FruitMap 的定位与取舍</title>
+<desc id="desc">依次明确用户、比较任务、提炼经验、确定范围和设计验证。四个产品分别提供供给理解、概览取舍、详情层次与消费者时令入口的参考。当前先做好查询，记录、跨季找回与店铺线索属于后续验证。</desc>
+<metadata>Source: product-reasoning.json; SHA256: c080f866f1d2984787c88c6d10852ee333e8bd8e7c70e147d24e00124a45cce1; renderer: render.py</metadata>
+<rect width="1280" height="700" fill="#FFFFFF"/>
+<text x="48" y="47" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="32" font-weight="600" fill="#193746">从相邻产品到 FruitMap 的定位与取舍</text>
+<text x="48" y="87" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="21" font-weight="400" fill="#566A72">分析方法 → 观察样本 → 产品决定 → 使用验证</text>
+<rect x="40" y="128" width="216" height="125" rx="4" fill="#E7F1F4" stroke="#166C68" stroke-width="1"/>
+<text x="148.0" y="174.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">01 服务谁</text>
+<text x="148.0" y="207.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">日常选果的人</text>
+<polyline points="256,190 286,190" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="286.0,190.0 275.0,185.5 275.0,194.5" fill="#166C68"/>
+<rect x="286" y="128" width="216" height="125" rx="4" fill="#E7F1F4" stroke="#166C68" stroke-width="1"/>
+<text x="394.0" y="174.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">02 比任务</text>
+<text x="394.0" y="207.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">采购 / 生产 / 消费</text>
+<polyline points="502,190 532,190" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="532.0,190.0 521.0,185.5 521.0,194.5" fill="#166C68"/>
+<rect x="532" y="128" width="216" height="125" rx="4" fill="#E7F1F4" stroke="#166C68" stroke-width="1"/>
+<text x="640.0" y="174.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">03 找经验</text>
+<text x="640.0" y="207.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">概览 / 详情 / 时令</text>
+<polyline points="748,190 778,190" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="778.0,190.0 767.0,185.5 767.0,194.5" fill="#166C68"/>
+<rect x="778" y="128" width="216" height="125" rx="4" fill="#E7F1F4" stroke="#166C68" stroke-width="1"/>
+<text x="886.0" y="174.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">04 作取舍</text>
+<text x="886.0" y="207.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">先查询，再延伸</text>
+<polyline points="994,190 1024,190" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1024.0,190.0 1013.0,185.5 1013.0,194.5" fill="#166C68"/>
+<rect x="1024" y="128" width="216" height="125" rx="4" fill="#E7F1F4" stroke="#166C68" stroke-width="1"/>
+<text x="1132.0" y="174.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">05 定验证</text>
+<text x="1132.0" y="207.0" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#193746">选得明白 / 再来查</text>
+<text x="48" y="293" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="600" fill="#193746">把不同产品放回各自服务的任务中观察</text>
+<rect x="40" y="323" width="1200" height="130" rx="4" fill="#F8FAFA" stroke="#F8FAFA" stroke-width="1"/>
+<text x="190" y="363" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="600" fill="#166C68">iFresh / 亚果会</text>
+<text x="190" y="408" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="400" fill="#193746">供给与渠道的理解</text>
+<text x="490" y="363" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="600" fill="#166C68">丰达集配</text>
+<text x="490" y="408" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="400" fill="#193746">概览与信息取舍</text>
+<text x="790" y="363" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="600" fill="#166C68">识农 AI</text>
+<text x="790" y="408" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="400" fill="#193746">详情层次与背景</text>
+<text x="1090" y="363" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="600" fill="#166C68">Seasonal Food Guide</text>
+<text x="1090" y="408" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="23" font-weight="400" fill="#193746">消费者的时令入口</text>
+<polyline points="640,453 640,500" fill="none" stroke="#166C68" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="640.0,500.0 644.5,489.0 635.5,489.0" fill="#166C68"/>
+<rect x="40" y="500" width="1200" height="120" rx="4" fill="#166C68" stroke="#166C68" stroke-width="1"/>
+<text x="640.0" y="543.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="25" font-weight="600" fill="#FFFFFF">FruitMap：按月份与风味理解水果，让下一次选择有据可寻</text>
+<text x="640.0" y="576.5" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="25" font-weight="600" fill="#FFFFFF">当前先做好查询；记录、跨季找回与店铺线索分阶段验证</text>
+<text x="48" y="661" text-anchor="start" dominant-baseline="central" font-family="Microsoft YaHei,Noto Sans CJK SC,sans-serif" font-size="20" font-weight="400" fill="#566A72">依据公开资料与用户截图形成判断；不以收录数量代替质量，不将规划算作现有能力。</text>
+</svg>
