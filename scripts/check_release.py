@@ -50,7 +50,7 @@ def allowed(path):
         return path.endswith(('.py', '.sql'))
     if parts[0] == 'frontend':
         if len(parts) == 5 and parts[:4] == ('frontend', 'src', 'assets', 'fruit-icons'):
-            return bool(re.fullmatch(r'[a-z-]+\.svg', parts[4])) or parts[4] == 'provenance.json'
+            return bool(re.fullmatch(r'[a-z-]+\.svg', parts[4])) or parts[4] in {'provenance.json', 'LICENSE-GRAPHICS.txt'}
         if len(parts) > 2 and parts[1] == 'src':
             return path.endswith(('.ts', '.tsx', '.mjs', '.css'))
         return len(parts) == 2 and parts[1] in {
