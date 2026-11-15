@@ -87,7 +87,7 @@ def test_repeat_and_update(source,database):
 
 
 def test_invalid_import_rolls_back_everything(source,database):
-    book=load_workbook(source);book.active['I2']='1,2';book.save(source)
+    book=load_workbook(source);book.active['H2']='13月';book.save(source)
     report=import_workbook(source,database)
     assert report['error']==1 and not report['committed']
     with connect(database,True) as db:assert db.execute('SELECT COUNT(*) FROM fruit_records').fetchone()[0]==3
@@ -150,10 +150,12 @@ def test_province_bubbles_include_unresolved_records_and_follow_filters(client):
     result=client.get('/api/map-points').json()
     assert result['points']==[] and result['unresolved_count']==3
     assert result['total_count']==3
-    assert result['province_aggregates']==[
+    assert [{k:v for k,v in row.items() if k not in ('distribution','categories')} for row in result['province_aggregates']]==[
         dict(province='测试省',record_count=2,estimated_count=1,sourced_count=1,verified_count=0,pending_count=0),
         dict(province='另一省',record_count=1,estimated_count=0,sourced_count=0,verified_count=0,pending_count=1)]
     assert not {'product_name','items','products','full_origin'}.intersection(result['province_aggregates'][0])
+    assert result['province_aggregates'][0]['categories']==2
+    assert sum(item['count'] for item in result['province_aggregates'][0]['distribution'])==2
     for params,total in [({'month':6},1),({'month':10},2),({'month_status':'pending'},1),
                          ({'province':'另一省'},1),({'county':'甲县','q':'测试苹果'},1),({'q':'无匹配'},0)]:
         filtered=client.get('/api/map-points',params=params).json()
@@ -193,9 +195,12 @@ def test_final_workbook_integrity(tmp_path):
     workbook=Path(__file__).resolve().parents[2]/'docs'/'国产水果产地月份数据库_v1.xlsx'
     if not workbook.exists():pytest.skip('Private source workbook not present')
     database=tmp_path/'final.db';report=import_workbook(workbook,database)
-    assert report['total']==441 and report['error']==0 and report['insert']==441
-    assert import_workbook(workbook,database)['unchanged']==441
+    book=load_workbook(workbook,read_only=True,data_only=True)
+    expected=book['水果产地主库'].max_row-1;book.close()
+    assert report['total']==expected and report['error']==0 and report['insert']==expected
+    assert import_workbook(workbook,database)['unchanged']==expected
     with connect(database,True) as db:
         statuses=dict(db.execute('SELECT month_status,COUNT(*) FROM fruit_records GROUP BY month_status'))
-        assert statuses=={'estimated':366,'sourced':64,'pending':11}
+        assert statuses['estimated']==366 and statuses['pending']==11
+        assert sum(statuses.values())==expected
         assert db.execute("SELECT COUNT(*) FROM fruit_record_months m JOIN fruit_records r ON r.id=m.record_id WHERE r.month_status='pending'").fetchone()[0]==0

@@ -5,16 +5,27 @@ import json
 import re
 import sqlite3
 import unicodedata
+from functools import lru_cache
 from datetime import datetime, timezone
 from pathlib import Path
 from openpyxl import load_workbook
 from app.config import Settings
 from app.db import initialize, connect
-from app.months import parse_months, month_status
+from app.months import parse_months, month_status, normalize_month_label
 from app.curation import curate
+from app.normalization import classify_product
 
 SHEET = '水果产地主库'
-REQUIRED = ('水果类目', '品种/地方产品名', '产地完整名称', '上市月份区间', '月份数字（筛选用）', '月份依据类型')
+REQUIRED = ('水果类目', '品种/地方产品名', '产地完整名称', '上市月份区间', '月份依据类型')
+DISPLAY = {'显示':'visible','待规范':'pending','不显示':'hidden','visible':'visible','pending':'pending','hidden':'hidden'}
+NAME_TYPES = {'品种':'cultivar','地方产品名':'local_product','普通水果名':'generic','商品俗称':'trade_name','待确认':'pending',
+              'cultivar':'cultivar','local_product':'local_product','generic':'generic','trade_name':'trade_name','pending':'pending'}
+
+
+@lru_cache(maxsize=1)
+def province_names():
+    boundary=json.loads((Path(__file__).parents[2]/'assets/maps/datav-china.geojson').read_text('utf8'))
+    return {f['properties']['name'] for f in boundary['features']}
 
 
 def text(value) -> str:
@@ -31,10 +42,8 @@ def normalize_row(row: dict) -> dict:
         raise ValueError('水果类目、产品名、完整产地不能为空')
     label, basis = text(row.get('上市月份区间')), text(row.get('月份依据类型'))
     months = parse_months(label)
-    number_months = parse_months(text(row.get('月份数字（筛选用）')))
-    if months != number_months:
-        raise ValueError(f'月份区间与筛选月份不一致：{label} / {number_months}')
-    status = month_status(basis, months)
+    cold = '含冷藏' if '冷藏' in label else '含储藏' if '储藏' in label else ''
+    status = month_status(basis + cold, months)
     if months and not basis:
         raise ValueError('月份已有值，但缺少月份依据类型')
     if '待补' in basis and months:
@@ -43,14 +52,43 @@ def normalize_row(row: dict) -> dict:
     source_name = text(row.get('产地-品种来源'))
     source_url = text(row.get('来源URL'))
     uid = text(row.get('记录UID')) or hashlib.sha256((normalized(product) + '\0' + normalized(origin)).encode()).hexdigest()[:32]
+    display = DISPLAY.get(text(row.get('展示状态')) or '显示')
+    name_type = NAME_TYPES.get(text(row.get('名称类型')) or '待确认')
+    if display is None or name_type is None:
+        raise ValueError('展示状态或名称类型不在允许值中')
+    if product in ('水果','果蔬','瓜果') or category in ('水果（未细分）','果蔬（待确认）','待细分'):
+        display = 'hidden'
+    expected_category,known_category=classify_product(product,category)
+    if display=='visible' and (not known_category or expected_category!=category):
+        if text(row.get('展示状态')):
+            raise ValueError('类目尚未规范，不能标为显示；请纠正类目或设为待规范')
+        display='pending'
+    if '展示状态' in row and display=='visible':
+        # The reviewed workbook must hold one province per row, never a multi-region string.
+        if text(row.get('省份')) not in province_names():
+            raise ValueError('显示记录的省份必须为单个规范省名；多地先拆行')
+    if '展示状态' in row and not text(row.get('记录UID')):
+        raise ValueError('规范主表必须固定记录UID；新记录先用 app.maintenance new-uid 分配')
+    notes = text(row.get('备注'))
+    known_columns=set(REQUIRED)|{'记录UID','省份','市/州','县/区/旗（初步解析）','乡镇/村（原文）','月份数字（筛选用）',
+        '月份说明','月份来源名称','月份来源URL','产地-品种来源','来源URL','记录状态','备注','展示状态','名称类型','具体品种','品种来源名称','品种来源URL'}
+    extra={k:v for k,v in row.items() if k not in known_columns and text(v)}
+    if extra:
+        extra_note='额外信息：'+json.dumps(extra,ensure_ascii=False,sort_keys=True,default=str)
+        if extra_note not in notes:
+            notes='\n'.join(filter(None,(notes,extra_note)))
+    if cold and cold not in notes:
+        notes = '\n'.join(filter(None,(notes,cold)))
     record = dict(record_uid=uid, category=category, product_name=product, full_origin=origin,
+        display_status=display,name_type=name_type,variety_name=text(row.get('具体品种')),
+        variety_source_name=text(row.get('品种来源名称')),variety_source_url=text(row.get('品种来源URL')),
         province=text(row.get('省份')), city=text(row.get('市/州')), county=text(row.get('县/区/旗（初步解析）')),
-        township_village=text(row.get('乡镇/村（原文）')), month_range_label=label or '月份待补', month_status=status,
+        township_village=text(row.get('乡镇/村（原文）')), month_range_label=normalize_month_label(label), month_status=status,
         month_note=text(row.get('月份说明')) or basis or ('缺少可用月份，等待补充。' if status == 'pending' else '沿用来源记录，尚待进一步核验。'),
         origin_source_name=source_name, origin_source_url=source_url,
-        month_source_name=text(row.get('月份来源名称')) or (source_name if status in ('verified', 'sourced') else ''),
-        month_source_url=text(row.get('月份来源URL')) or (source_url if status in ('verified', 'sourced') else ''),
-        source_status=text(row.get('记录状态')), source_note=text(row.get('备注')), months=months)
+        month_source_name=text(row.get('月份来源名称')),
+        month_source_url=text(row.get('月份来源URL')),
+        source_status=text(row.get('记录状态')), source_note=notes, months=months)
     record['content_hash'] = hashlib.sha256(json.dumps(record, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     return record
 

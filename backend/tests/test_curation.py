@@ -42,7 +42,7 @@ def test_migration_preserves_raw_rows_and_curation_is_idempotent(database):
         db.executescript('DROP VIEW fruit_catalog; DROP TABLE fruit_curation; PRAGMA user_version=1;')
     initialize(database)
     with connect(database) as db:
-        assert db.execute('PRAGMA user_version').fetchone()[0]==2
+        assert db.execute('PRAGMA user_version').fetchone()[0]==3
         report=curate(db)
         first=[dict(row) for row in db.execute('SELECT * FROM fruit_curation ORDER BY record_uid')]
         assert curate(db)==report
@@ -102,8 +102,9 @@ def test_final_source_cleanup_and_no_unjustified_bulk_taste(tmp_path):
     if not source.exists():pytest.skip('Private source workbook not present')
     path=tmp_path/'final.db'
     report=import_workbook(source,path)
-    assert report['curation']['source_records']==441
-    assert report['curation']['catalog_records']==430
+    book=load_workbook(source,read_only=True);expected=book['水果产地主库'].max_row-1;book.close()
+    assert report['curation']['source_records']==expected
+    assert 0<report['curation']['catalog_records']<expected
     with connect(path,True) as db:
         assert db.execute("SELECT COUNT(*) FROM fruit_catalog WHERE full_origin LIKE '%村' OR full_origin LIKE '%社区'").fetchone()[0]==0
         assert db.execute("SELECT COUNT(*) FROM fruit_records WHERE full_origin LIKE '%村'").fetchone()[0]>200

@@ -36,6 +36,8 @@ const point: MapPoint = {
 let urls: string[] = [];
 beforeEach(() => {
   urls = [];
+  window.history.replaceState(null, '', '/');
+  localStorage.clear();
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
@@ -108,15 +110,37 @@ afterEach(() => {
 });
 
 describe('desktop atlas', () => {
+  it('keeps search visible and reveals fruit and province controls under more conditions', async () => {
+    render(<App />);
+    await screen.findByRole('button', { name: '查看测试苹果详情' });
+    expect(screen.getByRole('searchbox', { name: '搜索水果或产地' })).toBeTruthy();
+    expect(screen.queryByLabelText('水果类目')).toBeNull();
+    expect(screen.queryByLabelText('省份或产区')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '更多筛选' }));
+    fireEvent.change(screen.getByLabelText('水果类目'), { target: { value: '苹果' } });
+    fireEvent.change(screen.getByLabelText('省份或产区'), { target: { value: '测试省' } });
+    await waitFor(() =>
+      expect(
+        urls.some(
+          (url) =>
+            decodeURIComponent(url).includes('category=苹果') &&
+            decodeURIComponent(url).includes('province=测试省'),
+        ),
+      ).toBe(true),
+    );
+  });
   it('loads only page and aggregate endpoints and shows estimation evidence', async () => {
     render(<App />);
     await screen.findByRole('button', { name: '查看测试苹果详情' });
-    expect(screen.getByText('按苹果常见成熟季估算，待当地核验')).toBeTruthy();
-    expect(screen.getByText('月份为估算')).toBeTruthy();
-    expect(urls.some((url) => url.includes('page_size=24'))).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: '查看测试苹果详情' }));
+    expect(await screen.findByText('按苹果常见成熟季估算，待当地核验')).toBeTruthy();
+    expect(
+      within(screen.getByRole('region', { name: '水果详情' })).getByText('月份估算'),
+    ).toBeTruthy();
+    expect(urls.some((url) => url.includes('page_size=12'))).toBe(true);
     expect(urls.every((url) => url.startsWith('/api/'))).toBe(true);
   });
-  it('changes month and county requests and resets to all year', async () => {
+  it('keeps the chosen month when clearing other conditions and offers explicit all-year selection', async () => {
     const user = userEvent.setup();
     render(<App />);
     await screen.findByRole('button', { name: '查看测试苹果详情' });
@@ -126,11 +150,14 @@ describe('desktop atlas', () => {
         true,
       ),
     );
+    await user.click(screen.getByRole('button', { name: '更多筛选' }));
     await user.selectOptions(screen.getByLabelText('县域'), JSON.stringify(['测试省', '甲县']));
     await waitFor(() =>
       expect(urls.some((url) => decodeURIComponent(url).includes('county=甲县'))).toBe(true),
     );
-    await user.click(screen.getByRole('button', { name: '清除筛选' }));
+    await user.click(screen.getByRole('button', { name: '清除其他条件' }));
+    expect(screen.getByRole('button', { name: '10月' }).getAttribute('aria-pressed')).toBe('true');
+    await user.click(screen.getByRole('button', { name: '全年' }));
     await waitFor(() =>
       expect(screen.getByRole('button', { name: '全年' }).getAttribute('aria-pressed')).toBe(
         'true',
@@ -224,10 +251,12 @@ describe('desktop atlas', () => {
     );
     render(<App />);
     await screen.findByRole('button', { name: '测试省省级汇总，1条水果记录' });
+    fireEvent.click(screen.getByRole('button', { name: '更多筛选' }));
     fireEvent.change(screen.getByLabelText('县域'), {
       target: { value: JSON.stringify(['测试省', '甲县']) },
     });
-    const bubble = await screen.findByRole('button', { name: '测试省省级汇总，1条水果记录' });
+    await screen.findByText('市县产区散点');
+    const bubble = screen.getByRole('button', { name: '筛选测试省' });
     urls.length = 0;
     fireEvent.click(bubble);
     await waitFor(() => {
@@ -246,7 +275,7 @@ describe('desktop atlas', () => {
     });
     expect((screen.getByLabelText('县域') as HTMLSelectElement).value).toBe('');
   });
-  it('links flavor exploration across the map and list and exposes separate evidence in details', async () => {
+  it('retains existing variety and flavor evidence in details without adding a flavor discovery interface', async () => {
     const original = window.fetch;
     const evidence = {
       variety_name: '测试品种',
@@ -280,33 +309,7 @@ describe('desktop atlas', () => {
       }),
     );
     render(<App />);
-    const card = await screen.findByRole('button', { name: '查看测试苹果详情' });
-    expect(within(card).getByText('清甜而脆爽')).toBeTruthy();
-    fireEvent.click(
-      within(screen.getByRole('group', { name: '口味偏好' })).getByRole('button', { name: '脆爽' }),
-    );
-    await waitFor(() => {
-      for (const endpoint of ['/api/records', '/api/summary', '/api/map-points'])
-        expect(
-          urls.some((input) => {
-            const url = new URL(input, 'http://localhost');
-            return url.pathname === endpoint && url.searchParams.get('taste') === '脆爽';
-          }),
-        ).toBe(true);
-    });
-    fireEvent.click(screen.getByRole('button', { name: '本月尝鲜' }));
-    await waitFor(() =>
-      expect(
-        urls.some((input) => {
-          const url = new URL(input, 'http://localhost');
-          return (
-            url.pathname === '/api/records' &&
-            url.searchParams.get('taste') === 'documented' &&
-            url.searchParams.get('month') === String(new Date().getMonth() + 1)
-          );
-        }),
-      ).toBe(true),
-    );
+    expect(screen.queryByRole('group', { name: '口味偏好' })).toBeNull();
     fireEvent.click(await screen.findByRole('button', { name: '查看测试苹果详情' }));
     expect(await screen.findByRole('link', { name: '测试口味来源' })).toBeTruthy();
     expect(screen.getByRole('link', { name: '测试品种来源' }).getAttribute('href')).toBe(
@@ -329,6 +332,76 @@ describe('desktop atlas', () => {
     render(<App />);
     await screen.findByRole('button', { name: '查看测试苹果详情' });
     expect(await screen.findByText('地图暂不可用')).toBeTruthy();
+  });
+  it('defaults to this month without an implicit documented-flavor condition', async () => {
+    render(<App />);
+    await screen.findByRole('button', { name: '查看测试苹果详情' });
+    const url = new URL(
+      urls.find((value) => value.startsWith('/api/records?'))!,
+      'http://localhost',
+    );
+    expect(url.searchParams.get('month')).toBe(String(new Date().getMonth() + 1));
+    expect(url.searchParams.has('taste')).toBe(false);
+  });
+  it('restores selected conditions from the URL and responds to browser navigation', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/?month=10&province=测试省&category=苹果&q=测试&sort=name',
+    );
+    render(<App />);
+    await screen.findByRole('button', { name: '查看测试苹果详情' });
+    expect((screen.getByLabelText('搜索水果或产地') as HTMLInputElement).value).toBe('测试');
+    expect(screen.getByRole('button', { name: '移除产区：测试省' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '移除水果：苹果' })).toBeTruthy();
+    act(() => {
+      window.history.replaceState(null, '', '/?month=all');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: '全年' }).getAttribute('aria-pressed')).toBe(
+        'true',
+      ),
+    );
+    expect((screen.getByLabelText('搜索水果或产地') as HTMLInputElement).value).toBe('');
+  });
+  it('keeps previous-generation results explicitly busy until all current regions settle', async () => {
+    const original = window.fetch;
+    let releaseMap: (() => void) | undefined;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string, ...args: unknown[]) => {
+        const url = new URL(input, 'http://localhost');
+        if (url.pathname === '/api/map-points' && url.searchParams.get('month') === '3') {
+          await new Promise<void>((resolve) => {
+            releaseMap = resolve;
+          });
+        }
+        return original(input, ...(args as []));
+      }),
+    );
+    const { container } = render(<App />);
+    await screen.findByRole('button', { name: '查看测试苹果详情' });
+    fireEvent.click(screen.getByRole('button', { name: '3月' }));
+    await screen.findByText('正在更新条件，暂显示上次结果…');
+    expect(container.querySelector('.results-scroll')?.hasAttribute('inert')).toBe(true);
+    expect(screen.queryByRole('heading', { name: '3月 · 全国水果产地' })).toBeNull();
+    await waitFor(() => expect(releaseMap).toBeTypeOf('function'));
+    await act(async () => {
+      releaseMap!();
+    });
+    await screen.findByRole('heading', { name: '3月 · 全国水果产地' });
+    expect(container.querySelector('.results-scroll')?.hasAttribute('inert')).toBe(false);
+  });
+  it('returns from inline detail with focus on the original result', async () => {
+    render(<App />);
+    const card = await screen.findByRole('button', { name: '查看测试苹果详情' });
+    fireEvent.click(card);
+    const title = await screen.findByRole('heading', { name: '测试苹果' });
+    expect(document.activeElement).toBe(title);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '返回水果结果' }));
+    await waitFor(() => expect(document.activeElement).toBe(card));
   });
   it('rejects unsafe source protocols', () => {
     expect(safeSource('javascript:alert(1)')).toBeUndefined();

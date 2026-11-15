@@ -1,5 +1,8 @@
 export type MonthStatus = 'verified' | 'sourced' | 'estimated' | 'pending';
 export interface FruitRecord {
+  description?: string;
+  description_source_name?: string;
+  description_source_url?: string;
   id: number;
   category: string;
   product_name: string;
@@ -82,6 +85,11 @@ export interface Summary {
   variety_records?: number;
 }
 export interface MapPoint {
+  city?: string;
+  level?: 'city' | 'county';
+  location_basis?: string;
+  categories?: number;
+  distribution?: { category: string; count: number }[];
   county_code: string;
   county: string;
   province: string;
@@ -95,12 +103,16 @@ export interface MapPoint {
   pending_count: number;
 }
 export interface MapPoints {
+  administrative_points?: MapPoint[];
+  administrative_unmatched_count?: number;
   points: MapPoint[];
   unresolved_count: number;
   province_aggregates?: ProvinceAggregate[];
   total_count?: number;
 }
 export interface ProvinceAggregate {
+  categories?: number;
+  distribution?: { category: string; count: number }[];
   province: string;
   record_count: number;
   estimated_count: number;

@@ -2,7 +2,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { createBoundaryProjection, defaultMapView } from './datavGeometry';
-import { makeProvinceBubbles, placeProvinceBubbles } from './provinceBubbles';
+import {
+  makeProvinceBubbles,
+  placeProvinceBubbles,
+  provinceTier,
+  provinceTierScale,
+} from './provinceBubbles';
 
 const boundary = JSON.parse(readFileSync('../backend/assets/maps/datav-china.geojson', 'utf8'));
 const summary = (province, record_count) => ({
@@ -12,6 +17,20 @@ const summary = (province, record_count) => ({
   sourced_count: 0,
   verified_count: 0,
   pending_count: 0,
+});
+
+it('uses count intervals for three ordered tiers, keeping equal values together', () => {
+  const scale = provinceTierScale([summary('甲', 18), summary('乙', 12), summary('丙', 6)]);
+  expect([1, 6, 7, 12, 13, 18].map((count) => provinceTier(count, scale))).toEqual([
+    't3',
+    't3',
+    't2',
+    't2',
+    't1',
+    't1',
+  ]);
+  expect(provinceTierScale([]).maximum).toBe(0);
+  expect(provinceTier(1, provinceTierScale([summary('甲', 1)]))).toBe('t3');
 });
 
 it('keeps source centers and boundaries intact and excludes unassigned/empty aggregates', () => {

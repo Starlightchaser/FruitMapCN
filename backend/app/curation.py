@@ -14,10 +14,13 @@ EVIDENCE = ROOT / 'data' / 'curation' / 'evidence.json'
 def clean_county(county: str) -> str:
     if len(county.strip()) <= 1:
         return ''
+    cities = re.fullmatch(r'.+?市(.+?市)',county)
+    if cities:
+        return cities[1]
     # Remove an enclosing prefecture only when a full county follows it.
     # 蓟州区、肃州区、嵊州市 are names themselves and must retain 州.
     county = re.sub(r'^.*?(?:自治州|州|市)(?=[^市州县区旗]{2,}(?:自治县|自治旗|县|区|旗))', '', county)
-    match = re.match(r'.*?(?:自治县|自治旗|县|区|旗)', county)
+    match = re.match(r'.*?(?:县区|自治县|自治旗|县|区|旗)', county)
     return match.group() if match else ('' if re.search(r'镇|乡|村|街道', county) else county)
 
 
@@ -88,6 +91,14 @@ def curate(db: sqlite3.Connection, evidence_path: Path = EVIDENCE) -> dict:
             origin = province
         values = dict(record_uid=row['record_uid'],origin_display=origin,province_display=province,
                       county_display=county,township=township)
+        # The reviewed master owns explicit cultivar values; derived rebuilding must not erase them.
+        if row['variety_name']:
+            values.update(variety_name=row['variety_name'],variety_scope='主表明确品种，非产地实测',
+                          variety_source_name=row['variety_source_name'],variety_source_url=row['variety_source_url'])
+        if row['source_status'] == '已规范':
+            normalized_origin = row['province'] + row['city'] + row['county'] + row['township_village']
+            origin,township = town_origin(normalized_origin,row['province'],row['city'],row['county'])
+            values.update(origin_display=origin,province_display=row['province'],county_display=row['county'],township=township)
         fact = facts_by_uid.get(row['record_uid'])
         matches = [p for p in facts.get('profiles',[]) if row['product_name'] in p['products']
                    and row['full_origin'].startswith(p.get('origin_prefix',''))]
@@ -96,12 +107,14 @@ def curate(db: sqlite3.Connection, evidence_path: Path = EVIDENCE) -> dict:
         if not fact and matches:
             fact = dict(matches[0], expected_product_name=row['product_name'])
         extracted = facts.get('name_extractions',{}).get(row['product_name'])
-        if extracted:
+        if extracted and not row['variety_name']:
             values.update(variety_name=extracted,variety_scope='原始名称',
                           variety_source_name='最终主表 · 产品名称提取',variety_source_url=row['origin_source_url'])
         if fact:
             if fact['expected_product_name'] != row['product_name']:
                 raise ValueError('Evidence no longer matches source product: '+row['record_uid'])
+            if row['variety_name'] and fact.get('variety_name') and row['variety_name']!=fact['variety_name']:
+                raise ValueError('主表品种与补充资料冲突，请先核对：'+row['record_uid'])
             for prefix, field in [('variety','variety_name'),('taste','taste_profile')]:
                 if fact.get(field):
                     if not fact.get(prefix+'_source_name') or not fact.get(prefix+'_source_url','').startswith(('https://','http://')):
@@ -112,7 +125,7 @@ def curate(db: sqlite3.Connection, evidence_path: Path = EVIDENCE) -> dict:
             values['checked_at'] = fact.get('checked_at','')
         # Merge only the same product, origin, season and evidence status; preserve every source row.
         months = tuple(r[0] for r in db.execute('SELECT month FROM fruit_record_months WHERE record_id=? ORDER BY month',(row['id'],)))
-        key=(row['product_name'],origin,months,row['month_status'],row['month_note'],values.get('variety_name',''),values.get('taste_profile',''))
+        key=(row['display_status'],row['category'],row['product_name'],origin,months,row['month_status'],row['month_note'],values.get('variety_name',''),values.get('taste_profile',''),values.get('variety_scope',''),values.get('taste_scope',''))
         if key in groups:
             values['duplicate_of'] = groups[key]
             report['merged_duplicates'] += 1

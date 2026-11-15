@@ -1,30 +1,28 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Check,
   ChevronRight,
   Info,
-  Leaf,
   LogOut,
   Search,
   SlidersHorizontal,
-  Sprout,
   X,
 } from 'lucide-react';
-import { request, query } from './api';
+import { request } from './api';
 import { useResource } from './hooks';
+import { useCatalog } from './useCatalog';
+import { useAtlasLocation } from './atlasState';
 import { Detail, ErrorState, FruitCard, Modal } from './components';
+import { FruitIcon } from './FruitIcon';
 import { MapPanel } from './MapPanel';
+import MapStatistics from './MapStatistics';
 import {
   emptyFilters,
   statusLabels,
   type FilterState,
   type FilterOptions,
-  type RecordPage,
-  type Summary,
-  type MapPoints,
   type PublicConfig,
 } from './types';
 
@@ -52,10 +50,7 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
   return (
     <main className="login-page">
       <form className="login-panel panel" onSubmit={submit}>
-        <span className="brand-icon">
-          <Sprout size={28} />
-        </span>
-        <p className="eyebrow">FRUITMAP · PRIVATE</p>
+        <FruitIcon category="桃" className="atlas-brand-fruit" />
         <h1>国产水果赏味地图</h1>
         <p>输入访问密码，继续探索产地与时令。</p>
         <label htmlFor="password">访问密码</label>
@@ -77,81 +72,129 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
 }
 
 function Atlas({ privateMode, onLogout }: { privateMode: boolean; onLogout: () => void }) {
-  const [filters, setFilters] = useState<FilterState>({ ...emptyFilters });
-  const [search, setSearch] = useState(''),
-    [page, setPage] = useState(1),
-    [pageSize, setPageSize] = useState(24),
-    [sort, setSort] = useState('discovery');
-  const [more, setMore] = useState(false),
-    [info, setInfo] = useState<'about' | 'help' | null>(null),
-    [detail, setDetail] = useState<number | null>(null);
+  const { filters, page, pageSize, sort, detail, navigate, updateFilters } = useAtlasLocation();
+  const [search, setSearch] = useState(filters.q);
+  const [more, setMore] = useState(false);
+  const [info, setInfo] = useState<'about' | 'help' | null>(null);
   const options = useResource<FilterOptions>('/api/filters');
   const config = useResource<PublicConfig>('/api/config');
-  const list = useResource<RecordPage>(
-    `/api/records?${query(filters, { page, page_size: pageSize, sort })}`,
-  );
-  const summary = useResource<Summary>(`/api/summary?${query(filters)}`);
-  const points = useResource<MapPoints>(`/api/map-points?${query(filters)}`);
-  function update(change: Partial<FilterState>) {
-    setFilters((old) => ({ ...old, ...change }));
-    setPage(1);
-  }
-  function reset() {
-    setFilters({ ...emptyFilters });
-    setSearch('');
-    setPage(1);
-  }
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setFilters((old) => (old.q === search.trim() ? old : { ...old, q: search.trim() }));
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
-  const active =
-    filters.month !== null ||
-    !!filters.category ||
-    !!filters.province ||
-    !!filters.county ||
-    !!filters.month_status ||
-    !!filters.taste ||
-    !!filters.q;
+  const catalog = useCatalog(filters, page, pageSize, sort);
+  const snapshot = catalog.snapshot;
+  const list = snapshot?.list;
+  const summary = snapshot?.summary;
+  const points = snapshot?.points;
+  const displayed = snapshot?.filters || filters;
+  const scope = displayed.county || displayed.province || '全国';
+  const monthLabel = displayed.month ? `${displayed.month}月` : '全年';
+  const resultScroll = useRef<HTMLDivElement>(null);
+  const returnFocus = useRef<number | null>(null);
+  const resultKey = JSON.stringify({ filters, page, pageSize, sort });
+  const previousResults = useRef(resultKey);
   const counties =
     options.data?.counties.filter((c) => !filters.province || c.province === filters.province) ||
     [];
-  const count = summary.data?.total;
-  const currentScope = filters.county || filters.province || '全国';
-  const pageCount = list.data?.total_pages || 0;
-  const pages = Array.from(
-    new Set([
-      1,
-      ...Array.from({ length: 5 }, (_, i) => page + i - 2).filter((p) => p >= 1 && p <= pageCount),
-      pageCount,
-    ]),
-  ).filter((p) => p > 0);
+  const selected = list?.items.findIndex((record) => record.id === detail) ?? -1;
+  const pageCount = list?.total_pages || 0;
+  const extraCount =
+    Number(!!filters.category) +
+    Number(!!filters.province) +
+    Number(!!filters.county) +
+    Number(!!filters.month_status) +
+    Number(!!filters.taste);
+  const active = !!(
+    filters.category ||
+    filters.province ||
+    filters.county ||
+    filters.month_status ||
+    filters.q ||
+    filters.taste
+  );
+  const chips: { key: keyof FilterState; label: string }[] = [
+    ...(filters.category ? [{ key: 'category' as const, label: `水果：${filters.category}` }] : []),
+    ...(filters.province ? [{ key: 'province' as const, label: `产区：${filters.province}` }] : []),
+    ...(filters.county ? [{ key: 'county' as const, label: `县域：${filters.county}` }] : []),
+    ...(filters.q ? [{ key: 'q' as const, label: `搜索：${filters.q}` }] : []),
+    ...(filters.month_status
+      ? [{ key: 'month_status' as const, label: statusLabels[filters.month_status] }]
+      : []),
+    ...(filters.taste ? [{ key: 'taste' as const, label: `已有口味条件：${filters.taste}` }] : []),
+  ];
+  useEffect(() => {
+    setSearch(filters.q);
+  }, [filters.q]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (search.trim() !== filters.q) updateFilters({ q: search.trim() }, true);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search, filters.q, updateFilters]);
+  useEffect(() => {
+    if (previousResults.current !== resultKey && resultScroll.current)
+      resultScroll.current.scrollTop = 0;
+    previousResults.current = resultKey;
+  }, [resultKey]);
+  useEffect(() => {
+    if (
+      !catalog.loading &&
+      snapshot?.page === page &&
+      list &&
+      page > Math.max(1, list.total_pages)
+    ) {
+      navigate({ page: Math.max(1, list.total_pages), detail: null }, true);
+    }
+  }, [catalog.loading, snapshot?.page, list, page, navigate]);
+  useEffect(() => {
+    if (detail === null && returnFocus.current !== null) {
+      const id = returnFocus.current;
+      returnFocus.current = null;
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLButtonElement>(`[data-record-id="${id}"]`)
+          ?.focus({ preventScroll: true }),
+      );
+    }
+  }, [detail]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = 'white';
+  }, []);
+  function remove(key: keyof FilterState) {
+    if (key === 'q') setSearch('');
+    updateFilters({ [key]: '' });
+  }
+  function clearOther() {
+    setSearch('');
+    navigate({ filters: { ...emptyFilters, month: filters.month }, page: 1, detail: null });
+  }
+  function closeDetail() {
+    returnFocus.current = detail;
+    navigate({ detail: null }, true);
+  }
+  function chooseRecord(id: number) {
+    returnFocus.current = id;
+    navigate({ detail: id });
+  }
   return (
-    <div className="app-shell">
+    <div className="app-shell atlas-app">
       <header className="page-header">
         <div className="brand">
-          <span className="brand-icon">
-            <Sprout size={30} strokeWidth={1.6} />
-          </span>
+          <FruitIcon category="桃" className="atlas-brand-fruit" />
           <div>
-            <div className="brand-title">
-              <h1>国产水果赏味地图</h1>
-              <span>FruitMap</span>
-            </div>
-            <p>跟随月份，发现不同产区的时令果实</p>
+            <h1>国产水果赏味地图</h1>
+            <p>跟随月份与产区，发现不同地方的水果</p>
           </div>
         </div>
         <nav aria-label="页面帮助">
           <button className="quiet" onClick={() => setInfo('about')}>
-            <Info size={15} />
-            关于数据
+            <Info size={16} />
+            资料说明
           </button>
-          <button className="quiet" onClick={() => setInfo('help')}>
-            <BookOpen size={15} />
-            使用说明
+          <button
+            className="icon-button"
+            aria-label="使用说明"
+            title="使用说明"
+            onClick={() => setInfo('help')}
+          >
+            <BookOpen size={17} />
           </button>
           {privateMode && (
             <button
@@ -161,91 +204,42 @@ function Atlas({ privateMode, onLogout }: { privateMode: boolean; onLogout: () =
                 onLogout();
               }}
             >
-              <LogOut size={15} />
+              <LogOut size={16} />
               退出
             </button>
           )}
         </nav>
       </header>
-
-      <section className="filter-panel glass" aria-label="水果筛选">
+      <section className="filter-panel" aria-label="水果筛选">
         <div className="month-row">
-          <span className="filter-caption">选择月份</span>
           <div className="months" role="group" aria-label="上市月份">
             {[0, ...Array.from({ length: 12 }, (_, i) => i + 1)].map((month) => (
               <button
                 key={month}
                 className={(filters.month || 0) === month ? 'active' : ''}
                 aria-pressed={(filters.month || 0) === month}
-                onClick={() => update({ month: month || null })}
+                onClick={() => updateFilters({ month: month || null })}
               >
                 {month ? `${month}月` : '全年'}
               </button>
             ))}
           </div>
-          <span className="season-hint">
-            <Leaf size={14} />
-            顺时而食
-          </span>
+          <button
+            className="text-link current-month"
+            onClick={() => updateFilters({ month: new Date().getMonth() + 1 })}
+          >
+            回到本月
+          </button>
         </div>
         <div className="filter-row">
-          <label>
-            水果类目
-            <select
-              aria-label="水果类目"
-              value={filters.category}
-              onChange={(e) => update({ category: e.target.value })}
-            >
-              <option value="">全部水果</option>
-              {options.data?.categories.map((value) => (
-                <option key={value}>{value}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            省份 / 产区
-            <select
-              aria-label="省份或产区"
-              value={filters.province}
-              onChange={(e) => update({ province: e.target.value, county: '' })}
-            >
-              <option value="">全国产区</option>
-              {options.data?.provinces.map((value) => (
-                <option key={value}>{value}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            县域（初步解析）
-            <select
-              aria-label="县域"
-              value={filters.county ? JSON.stringify([filters.province, filters.county]) : ''}
-              onChange={(e) => {
-                if (e.target.value) {
-                  const [province, county] = JSON.parse(e.target.value);
-                  update({ province, county });
-                } else update({ county: '' });
-              }}
-            >
-              <option value="">全部县域</option>
-              {counties.map((c) => (
-                <option
-                  key={JSON.stringify([c.province, c.county])}
-                  value={JSON.stringify([c.province, c.county])}
-                >
-                  {c.county} · {c.province}
-                </option>
-              ))}
-            </select>
-          </label>
           <label className="search-label">
-            关键词
+            <span className="visually-hidden">关键词</span>
             <span className="search-box">
-              <Search size={17} />
+              <Search size={17} aria-hidden />
               <input
                 type="search"
                 aria-label="搜索水果或产地"
-                placeholder="搜索水果、品种或产地…"
+                placeholder="搜索水果、品种或产地"
                 value={search}
                 maxLength={120}
                 onChange={(e) => setSearch(e.target.value)}
@@ -253,370 +247,358 @@ function Atlas({ privateMode, onLogout }: { privateMode: boolean; onLogout: () =
             </span>
           </label>
           <button
-            className={`filter-more ${more || filters.month_status ? 'selected' : ''}`}
+            className={`filter-more ${more || extraCount ? 'selected' : ''}`}
+            aria-label="更多筛选"
             aria-expanded={more}
             onClick={() => setMore((value) => !value)}
           >
-            <SlidersHorizontal size={15} />
-            更多筛选{filters.month_status && <span className="filter-dot" />}
+            <SlidersHorizontal size={16} />
+            更多条件{extraCount > 0 && <span className="condition-count">{extraCount}</span>}
           </button>
         </div>
         {more && (
           <div className="advanced">
-            <span>月份依据</span>
-            <div role="group" aria-label="月份状态">
+            <label>
+              水果
+              <select
+                aria-label="水果类目"
+                value={filters.category}
+                onChange={(e) => updateFilters({ category: e.target.value })}
+              >
+                <option value="">全部水果</option>
+                {options.data?.categories.map((value) => (
+                  <option key={value}>{value}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              产区
+              <select
+                aria-label="省份或产区"
+                value={filters.province}
+                onChange={(e) => updateFilters({ province: e.target.value, county: '' })}
+              >
+                <option value="">全国产区</option>
+                {options.data?.provinces.map((value) => (
+                  <option key={value}>{value}</option>
+                ))}
+              </select>
+            </label>
+            <label className="county-control">
+              县域
+              <select
+                aria-label="县域"
+                value={filters.county ? JSON.stringify([filters.province, filters.county]) : ''}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    const [province, county] = JSON.parse(e.target.value);
+                    updateFilters({ province, county });
+                  } else updateFilters({ county: '' });
+                }}
+              >
+                <option value="">全部县域</option>
+                {counties.map((c) => (
+                  <option
+                    key={JSON.stringify([c.province, c.county])}
+                    value={JSON.stringify([c.province, c.county])}
+                  >
+                    {c.county} · {c.province}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="status-filters" role="group" aria-label="月份状态">
+              <span>月份依据</span>
               {(['', 'verified', 'sourced', 'estimated', 'pending'] as const).map((status) => (
                 <button
                   key={status}
-                  className={filters.month_status === status ? 'active' : ''}
                   aria-pressed={filters.month_status === status}
-                  onClick={() => update({ month_status: status })}
+                  className={filters.month_status === status ? 'active' : ''}
+                  onClick={() => updateFilters({ month_status: status })}
                 >
                   {status ? statusLabels[status] : '全部状态'}
                 </button>
               ))}
             </div>
-            <p>估算区间仅作时令线索，不等同于当地成熟期核验。</p>
+            <p>县域由已有地域资料初步解析；估算月份仅作时令线索。</p>
           </div>
         )}
         {options.error && <ErrorState message="筛选选项未能加载" retry={options.retry} />}
       </section>
-
-      <div className="section-context">
-        <div>
-          <span className="eyebrow">EXPLORE THE SEASON</span>
-          <h2>{filters.month ? `${filters.month}月的水果产地` : '把时令，放回产地'}</h2>
-        </div>
-        <span className="scope">
-          {currentScope}
-          <ChevronRight size={13} />
-          {filters.month ? `${filters.month}月` : '全年'}
+      <div className="atlas-context">
+        <div className="filter-chips" aria-label="当前筛选条件">
+          <span className="scope-label">当前条件</span>
+          <span className="month-chip">{filters.month ? `${filters.month}月` : '全年'}</span>
+          {chips.length ? (
+            chips.map((chip) => (
+              <button
+                key={chip.key}
+                onClick={() => remove(chip.key)}
+                aria-label={`移除${chip.label}`}
+              >
+                {chip.label}
+                <X size={13} aria-hidden />
+              </button>
+            ))
+          ) : (
+            <span className="muted">全国产区 · 全部水果</span>
+          )}
           {active && (
-            <button onClick={reset}>
-              <X size={13} />
-              清除筛选
+            <button className="clear-conditions" onClick={clearOther}>
+              清除其他条件
             </button>
           )}
+        </div>
+        <span className="update-status" role="status">
+          {catalog.loading
+            ? snapshot
+              ? '正在更新条件，暂显示上次结果…'
+              : '正在查找产区与水果…'
+            : ''}
         </span>
       </div>
-
-      <main className="overview-grid">
-        <MapPanel
-          config={config.data?.map || null}
-          points={points.data}
-          month={filters.month}
-          total={count}
-          county={filters.county}
-          province={filters.province}
-          onProvince={(province) => update({ province, county: '' })}
-          onSelect={(point) => update({ province: point.province, county: point.county })}
-          error={points.error || config.error}
-          retry={() => {
-            points.retry();
-            config.retry();
-          }}
-        />
-        <aside className="summary-column">
-          <section className="summary-panel panel" aria-label="当前筛选结果">
-            <div className="panel-title">
-              <h2>当前筛选结果</h2>
-              <span>
-                {filters.month ? `${filters.month}月` : '全年'} · {currentScope}
-              </span>
-            </div>
-            {summary.error ? (
-              <ErrorState message={summary.error} retry={summary.retry} />
-            ) : (
-              <>
-                <div className="kpis" aria-live="polite">
-                  {[
-                    { value: summary.data?.total, label: '条水果记录' },
-                    { value: summary.data?.categories, label: '个水果类目' },
-                    { value: summary.data?.counties, label: '个初步解析县域' },
-                    { value: summary.data?.estimated, label: '条月份估算' },
-                  ].map((kpi) => (
-                    <div key={kpi.label}>
-                      <strong>{kpi.value === undefined ? '—' : kpi.value.toLocaleString()}</strong>
-                      <span>{kpi.label}</span>
+      <main
+        className={`atlas-workspace ${catalog.loading ? 'is-updating' : ''}`}
+        aria-busy={catalog.loading}
+      >
+        <div className="map-workspace">
+          <div className="map-interaction" inert={catalog.loading || undefined}>
+            <MapPanel
+              config={config.data?.map || null}
+              points={points || null}
+              month={displayed.month}
+              total={list?.total ?? summary?.total}
+              county={displayed.county}
+              province={displayed.province}
+              onProvince={(province) => updateFilters({ province, county: '' })}
+              onSelect={(point) =>
+                updateFilters(
+                  point.level === 'city'
+                    ? { province: point.province, county: '', q: point.county }
+                    : { province: point.province, county: point.county },
+                )
+              }
+              error={catalog.errors.points || config.error}
+              retry={() => {
+                catalog.retry();
+                config.retry();
+              }}
+            />
+          </div>
+          <MapStatistics
+            summary={summary}
+            month={monthLabel}
+            onCategory={(category) => updateFilters({ category })}
+          />
+          <div className="map-scope-note">
+            <span>
+              <strong>{scope}</strong>
+              <ChevronRight size={13} />
+              {monthLabel}
+            </span>
+          </div>
+        </div>
+        <aside className="result-workspace" aria-label="水果结果">
+          <section className="results-view" hidden={detail !== null}>
+            <header className="results-header">
+              <div>
+                <h2>{scope === '全国' ? '沿着产区，发现水果' : `${scope}的水果`}</h2>
+                <p>
+                  {monthLabel} · {list ? `${list.total} 条产品与产地关联` : '正在查询'}
+                </p>
+              </div>
+              <label>
+                <span className="visually-hidden">排序</span>
+                <select
+                  aria-label="排序"
+                  value={sort}
+                  onChange={(e) => navigate({ sort: e.target.value, page: 1, detail: null })}
+                >
+                  <option value="discovery">品种交错</option>
+                  <option value="default">按类目</option>
+                  <option value="name">按名称</option>
+                  <option value="status">按月份依据</option>
+                  <option value="updated">最近更新</option>
+                </select>
+              </label>
+            </header>
+            <div className="compact-summary">
+              {catalog.errors.summary ? (
+                <button className="text-link" onClick={catalog.retry}>
+                  汇总未能更新，重试
+                </button>
+              ) : summary ? (
+                <>
+                  <span>收录 {summary.categories} 类水果</span>
+                  <details>
+                    <summary>月份依据分布</summary>
+                    <div className="summary-popover">
+                      <span>已核验 {summary.verified}</span>
+                      <span>有来源 {summary.sourced}</span>
+                      <span>估算 {summary.estimated}</span>
+                      <span>待补 {summary.pending}</span>
+                      <p>数量表示当前结果的关联记录，不是品种数或产量。</p>
                     </div>
+                  </details>
+                </>
+              ) : (
+                <span>正在汇总…</span>
+              )}
+            </div>
+            <div
+              ref={resultScroll}
+              className="results-scroll"
+              tabIndex={0}
+              aria-label="水果结果列表"
+              inert={catalog.loading || undefined}
+            >
+              {catalog.errors.list && !catalog.loading ? (
+                <ErrorState message={catalog.errors.list} retry={catalog.retry} />
+              ) : !snapshot ? (
+                <div className="list-skeleton" aria-label="正在加载水果记录">
+                  {[0, 1, 2].map((i) => (
+                    <div className="skeleton" key={i} />
                   ))}
                 </div>
-                <div className="distribution">
-                  <div className="subheading">
-                    <h3>水果类目分布</h3>
-                    <span>前 8 类</span>
-                  </div>
-                  {summary.loading ? (
-                    <div className="skeleton summary-skeleton" />
-                  ) : summary.data?.distribution.length ? (
-                    summary.data.distribution.map((item) => (
-                      <button
-                        key={item.category}
-                        className="distribution-row"
-                        onClick={() => update({ category: item.category })}
-                      >
-                        <span>{item.category}</span>
-                        <span className="bar-track">
-                          <span
-                            style={{
-                              width: `${(item.count / (summary.data?.distribution[0]?.count || 1)) * 100}%`,
-                            }}
-                          />
-                        </span>
-                        <span>{item.count}</span>
-                      </button>
-                    ))
-                  ) : (
-                    <p className="muted">当前条件下没有记录</p>
+              ) : list?.items.length ? (
+                <div className="fruit-list">
+                  {list.items.map((record) => (
+                    <FruitCard
+                      key={record.id}
+                      record={record}
+                      onClick={() => chooseRecord(record.id)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-state">
+                  <Search size={26} />
+                  <h3>当前条件没有匹配记录</h3>
+                  <p>已保留你的查询条件，可以逐项放宽。</p>
+                  {filters.month !== null && (
+                    <button className="quiet" onClick={() => updateFilters({ month: null })}>
+                      查看全年同条件结果
+                    </button>
+                  )}
+                  {filters.q && (
+                    <button className="quiet" onClick={() => remove('q')}>
+                      取消关键词
+                    </button>
+                  )}
+                  {active && (
+                    <button className="text-link" onClick={clearOther}>
+                      清除其他条件，保留月份
+                    </button>
                   )}
                 </div>
-              </>
-            )}
-          </section>
-          <section className="data-note panel">
-            <span className="eyebrow">
-              <ShieldLeaf />
-              READ WITH CONTEXT
-            </span>
-            <h3>每一段月份，都有它的依据</h3>
-            <p>区分已核验、已有来源与估算，让时令信息在使用中逐步完善。</p>
-            <div className="maturity">
-              <span>
-                <i className="verified-dot" />
-                已核验 <b>{summary.data?.verified ?? '—'}</b>
-              </span>
-              <span>
-                <i className="sourced-dot" />
-                有来源 <b>{summary.data?.sourced ?? '—'}</b>
-              </span>
-              <span>
-                <i className="estimated-dot" />
-                估算 <b>{summary.data?.estimated ?? '—'}</b>
-              </span>
-              <span>
-                <i className="pending-dot" />
-                待补 <b>{summary.data?.pending ?? '—'}</b>
-              </span>
+              )}
             </div>
-            <button className="text-link" onClick={() => setInfo('about')}>
-              了解数据口径
-              <ArrowRight size={14} />
-            </button>
-          </section>
-        </aside>
-      </main>
-
-      <section className="discovery-strip panel" aria-label="赏味探索">
-        <div className="discovery-intro">
-          <span className="eyebrow">TASTE SOMETHING DIFFERENT</span>
-          <h3>今天，想吃哪一种口感？</h3>
-          <p>先找口感，再沿着地图认识产地。资料不足的水果继续保留，等有依据再补充。</p>
-        </div>
-        <div className="discovery-actions">
-          <button
-            className="primary"
-            onClick={() => {
-              setFilters({
-                ...emptyFilters,
-                month: new Date().getMonth() + 1,
-                taste: 'documented',
-              });
-              setSearch('');
-              setSort('discovery');
-              setPage(1);
-            }}
-          >
-            本月尝鲜 <ArrowRight size={14} />
-          </button>
-          <button
-            className="quiet"
-            onClick={() => {
-              setFilters({ ...emptyFilters, taste: 'documented' });
-              setSearch('');
-              setSort('discovery');
-              setPage(1);
-            }}
-          >
-            全年风味
-          </button>
-        </div>
-        <div className="taste-filters" role="group" aria-label="口味偏好">
-          {[
-            ['', '全部口味'],
-            ['documented', '有口味资料'],
-            ['清甜', '清甜'],
-            ['酸甜', '酸甜'],
-            ['浓甜', '浓甜'],
-            ['脆爽', '脆爽'],
-            ['软糯', '软糯'],
-            ['浓香', '香气明显'],
-          ].map(([value, label]) => (
-            <button
-              key={value}
-              className={filters.taste === value ? 'active' : ''}
-              aria-pressed={filters.taste === value}
-              onClick={() => update({ taste: value })}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="records-section" aria-label="水果记录">
-        <div className="records-toolbar">
-          <div>
-            <h2>
-              水果记录 <span>{list.data ? `(${list.data.total})` : ''}</span>
-            </h2>
-            <p>{active ? '当前筛选下的水果与产地' : '从一颗水果，认识一片产地'}</p>
-            {summary.data && (
-              <p className="curation-coverage">
-                当前有 {summary.data.variety_records ?? 0} 条品种资料 ·{' '}
-                {summary.data.taste_records ?? 0} 条口味资料
-              </p>
-            )}
-          </div>
-          <label className="sort-label">
-            <span className="visually-hidden">排序</span>
-            <select
-              aria-label="排序"
-              value={sort}
-              onChange={(e) => {
-                setSort(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="discovery">优先看有资料的</option>
-              <option value="default">按类目排序</option>
-              <option value="name">按产品名排序</option>
-              <option value="status">按月份依据排序</option>
-              <option value="updated">最近更新</option>
-            </select>
-          </label>
-        </div>
-        {list.error ? (
-          <ErrorState message={list.error} retry={list.retry} />
-        ) : list.loading ? (
-          <div className="records-grid" aria-label="正在加载水果记录">
-            {Array.from({ length: 8 }, (_, i) => (
-              <div className="fruit-card skeleton card-skeleton" key={i} />
-            ))}
-          </div>
-        ) : list.data?.items.length ? (
-          <>
-            <div className="records-grid">
-              {list.data.items.map((record) => (
-                <FruitCard key={record.id} record={record} onClick={() => setDetail(record.id)} />
-              ))}
-            </div>
-            <div className="pagination">
-              <span>
-                第 {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, list.data.total)} 条，共{' '}
-                {list.data.total} 条
-              </span>
-              <nav aria-label="记录分页">
+            <footer className="results-pagination">
+              <div className="pagination-controls">
                 <button
+                  className="icon-button"
                   aria-label="上一页"
-                  disabled={page === 1}
-                  onClick={() => setPage((p) => p - 1)}
+                  disabled={page <= 1 || catalog.loading}
+                  onClick={() => navigate({ page: page - 1, detail: null })}
                 >
-                  <ArrowLeft size={15} />
+                  <ArrowLeft size={16} />
                 </button>
-                {pages.map((value, index) => (
-                  <span key={value}>
-                    {index > 0 && value - pages[index - 1] > 1 && (
-                      <span className="ellipsis">…</span>
-                    )}
-                    <button
-                      aria-label={`第${value}页`}
-                      aria-current={page === value ? 'page' : undefined}
-                      className={page === value ? 'active' : ''}
-                      onClick={() => setPage(value)}
-                    >
-                      {value}
-                    </button>
-                  </span>
-                ))}
+                <span>
+                  第 {page} / {Math.max(1, pageCount)} 页
+                </span>
                 <button
+                  className="icon-button"
                   aria-label="下一页"
-                  disabled={page >= pageCount}
-                  onClick={() => setPage((p) => p + 1)}
+                  disabled={page >= pageCount || catalog.loading}
+                  onClick={() => navigate({ page: page + 1, detail: null })}
                 >
-                  <ArrowRight size={15} />
+                  <ArrowRight size={16} />
                 </button>
-              </nav>
+              </div>
               <label>
-                每页
+                <span className="visually-hidden">每页记录数</span>
                 <select
                   aria-label="每页记录数"
                   value={pageSize}
-                  onChange={(e) => {
-                    setPageSize(Number(e.target.value));
-                    setPage(1);
-                  }}
+                  onChange={(e) =>
+                    navigate({ pageSize: Number(e.target.value), page: 1, detail: null }, true)
+                  }
                 >
-                  <option value={12}>12 条</option>
-                  <option value={24}>24 条</option>
-                  <option value={30}>30 条</option>
+                  <option value={12}>每页12条</option>
+                  <option value={24}>每页24条</option>
+                  <option value={30}>每页30条</option>
                 </select>
               </label>
-            </div>
-          </>
-        ) : (
-          <div className="empty-state">
-            <Search size={28} />
-            <h3>暂时没有匹配的水果</h3>
-            <p>试试其他月份、类目或产区。</p>
-            <button className="quiet" onClick={reset}>
-              重置全部筛选
-            </button>
-          </div>
-        )}
-      </section>
-      <footer className="page-footer">
-        <span>
-          <Sprout size={15} />
-          FruitMap · 国产水果赏味地图
-        </span>
-        <span>时令会因气候、品种与栽培方式变化，请结合当地实际信息。</span>
+            </footer>
+          </section>
+          {detail !== null && (
+            <Detail
+              id={detail}
+              inline
+              onClose={closeDetail}
+              previous={selected > 0}
+              next={selected >= 0 && selected < (list?.items.length || 0) - 1}
+              onPrevious={() => {
+                if (list && selected > 0) chooseRecord(list.items[selected - 1].id);
+              }}
+              onNext={() => {
+                if (list && selected >= 0 && selected < list.items.length - 1)
+                  chooseRecord(list.items[selected + 1].id);
+              }}
+            />
+          )}
+        </aside>
+      </main>
+      <footer className="atlas-footer">
+        <span>月份为资料收录区间，实际时令会因天气、品种和栽培方式变化。</span>
+        <button className="text-link" onClick={() => setInfo('about')}>
+          如何理解资料依据
+          <ChevronRight size={14} />
+        </button>
       </footer>
-      {detail !== null && <Detail id={detail} onClose={() => setDetail(null)} />}
       {info && (
-        <Modal title={info === 'about' ? '关于数据' : '使用说明'} onClose={() => setInfo(null)}>
+        <Modal title={info === 'about' ? '资料说明' : '使用说明'} onClose={() => setInfo(null)}>
           {info === 'about' ? (
             <div className="prose">
-              <p>
-                数据以最终版水果产地月份数据库为底稿。每条记录表示一个水果产品或品种与一个产地的关联，网页产地最细到乡镇；同镇、同产品且月份依据一致的重复项合并展示，原始资料保留在维护库中。
-              </p>
+              <p>每条记录表示水果产品或品种与一个产地的关联。多条记录不等于同样数量的水果品种。</p>
               <h3>月份依据</h3>
               <p>
-                <Check size={14} />{' '}
-                已核验：有明确核验记录。有来源：沿用具体来源，仍可继续复核。估算：按水果类别与产区粗估；卡片会显示依据。待补：暂无可用月份，不参与具体月份筛选。
+                已核验、有来源、估算与待补分别标注。有来源不自动等于已人工核验；上市区间不表示现在一定可买到，也不表示最佳赏味期。
               </p>
-              <h3>产地与地图</h3>
+              <h3>地图与地域</h3>
               <p>
-                地图按省汇总，每省一个气泡，数字代表当前筛选下的水果记录数。气泡依据省级中心定位，不代表果园位置。省份名称尚未可靠归属的记录仍在清单展示。
+                当前地图按省汇总，气泡数字为筛选结果的记录数；位置来自底图省级中心，不代表果园。未可靠归属到省份的记录仍在列表中保留。
               </p>
+              <h3>产品与补充资料</h3>
               <p>
-                地方产品名不等于品种名。品种与口味单独补充依据；“原始名称”表示从主表名称提取，“品种参考”不代表某个镇或某一批次的实测。查不清的留空，不按水果大类批量补写口味。暂不提供水果图片和价格。
+                地方产品名不等于具体品种。品种及已有口味描述保留各自来源与适用范围，缺少依据的字段继续留空。
+              </p>
+              <h3>水果图标</h3>
+              <p>
+                常见类目采用 Twemoji 图形（Twitter, Inc. 及其他贡献者，CC BY
+                4.0），其余为本项目绘制的类目示意。图标不代表具体品种或果实批次的照片。
+                <a
+                  href="https://github.com/jdecked/twemoji"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  图标来源与许可
+                </a>
               </p>
             </div>
           ) : (
             <div className="prose">
-              <p>① 选择全年或某个月，查看对应上市区间的水果。</p>
-              <p>② 用类目、产区、县域和关键词缩小范围。“更多筛选”可以按月份依据筛选。</p>
+              <p>打开后默认查看本月。选择月份、水果或产区，地图与结果会一起更新。</p>
+              <p>点击省级气泡或省份可筛选产区。拖动、缩放和复位只改变地图视角。</p>
               <p>
-                ③
-                悬停省级气泡查看记录数和月份依据，点击气泡即可筛选该省。可拖动地图、滚轮缩放，或点击复位按钮查看全国。
+                当前条件会显示在工具栏下方，可逐项移除。“清除其他条件”保留月份，“全年”只切换月份。
               </p>
               <p>
-                ④ 点击水果卡片查看完整产地、月份说明与来源链接。页面只加载当前页，切换分页继续浏览。
+                点击水果后在右栏阅读详情；上下箭头查看当前页相邻记录，返回后继续原位置。按 Escape
+                可回到结果。
               </p>
-              <p>⑤ 点击“清除筛选”恢复全年全国结果。</p>
               <p>
-                ⑥
-                “本月尝鲜”查看全国当月有口味资料的记录；口味标签会同时筛选地图、统计和清单。月份是上市区间，不表示当前一定可买到或处于最佳赏味期。
+                筛选、排序和页码保存在当前网址中，可刷新、后退或复制网址继续查询。搜索输入不会为每个字新增历史记录。
               </p>
             </div>
           )}
@@ -625,9 +607,7 @@ function Atlas({ privateMode, onLogout }: { privateMode: boolean; onLogout: () =
     </div>
   );
 }
-function ShieldLeaf() {
-  return <Leaf size={13} />;
-}
+
 export default function App() {
   const auth = useResource<{ private_mode: boolean; authenticated: boolean }>('/api/auth/status');
   useEffect(() => {
@@ -638,7 +618,7 @@ export default function App() {
   if (auth.loading)
     return (
       <div className="startup">
-        <Sprout size={32} />
+        <FruitIcon category="桃" className="atlas-brand-fruit" />
         <p>正在打开水果地图…</p>
       </div>
     );

@@ -238,8 +238,9 @@ export function MapPanel({
         )}
       </div>
       <div className="map-heading glass">
-        <span className="eyebrow">FRUIT ATLAS</span>
-        <h2>{month ? `${month}月` : '全年'} · 全国水果产地</h2>
+        <h2>
+          {month ? `${month}月` : '全年'} · {province || '全国'}水果产地
+        </h2>
         <p>{total === undefined ? '正在查询…' : `当前匹配 ${total.toLocaleString()} 条记录`}</p>
       </div>
       {!config?.configured ? (
@@ -311,7 +312,7 @@ export function MapPanel({
         <div className="map-legend">
           <span>
             <i />
-            {config?.provider === 'datav' ? '省级气泡 · 数字为记录数' : '县域水果产地'}
+            {config?.provider === 'datav' ? '省级汇总 / 市县产区' : '县域水果产地'}
           </span>
           <span>
             <i className="selected" />
@@ -320,7 +321,7 @@ export function MapPanel({
         </div>
         <span>
           {config?.provider === 'datav'
-            ? '点击气泡筛选产区'
+            ? '放大或选省查看散点'
             : points
               ? `${points.unresolved_count} 条产地待核验`
               : '产地核验中'}

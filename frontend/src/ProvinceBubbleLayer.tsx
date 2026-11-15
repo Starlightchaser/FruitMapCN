@@ -1,5 +1,10 @@
 import { useMemo } from 'react';
-import { placeProvinceBubbles, type ProvinceBubble } from './provinceBubbles';
+import {
+  placeProvinceBubbles,
+  provinceTier,
+  provinceTierScale,
+  type ProvinceBubble,
+} from './provinceBubbles';
 import type { Coordinate } from './datavGeometry';
 
 export default function ProvinceBubbleLayer({
@@ -21,6 +26,7 @@ export default function ProvinceBubbleLayer({
     () => placeProvinceBubbles(bubbles, project, view),
     [bubbles, project, view],
   );
+  const tiers = provinceTierScale(bubbles);
   return (
     <g className="province-bubbles" aria-label="按省汇总的水果记录气泡">
       {placed.map((bubble) => (
@@ -37,8 +43,9 @@ export default function ProvinceBubbleLayer({
         <g
           key={bubble.province}
           transform={`translate(${bubble.x} ${bubble.y})`}
-          className={`province-bubble ${selected === bubble.province ? 'selected' : ''}`}
+          className={`province-bubble tier-${provinceTier(bubble.record_count, tiers)} ${selected === bubble.province ? 'selected' : ''}`}
           data-level="province"
+          data-tier={provinceTier(bubble.record_count, tiers)}
           data-record-count={bubble.record_count}
           role="button"
           tabIndex={0}

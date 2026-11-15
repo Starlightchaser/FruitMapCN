@@ -13,7 +13,7 @@ def source(tmp_path):
     path=tmp_path/'test.xlsx';book=Workbook();sheet=book.active;sheet.title='水果产地主库';sheet.append(HEADERS)
     sheet.append(['苹果','测试苹果','测试省测试市甲县一村','测试省','测试市','甲县','一村','9–3月（跨年估算）','9,10,11,12,1,2,3','按苹果常见成熟季估算，待核验','测试产地名录','https://example.org/origin','',''])
     sheet.append(['梨','测试梨','测试省测试市甲县二村','测试省','测试市','甲县','二村','全年','1,2,3,4,5,6,7,8,9,10,11,12','已有来源但未核验','月份资料','https://example.org/month','',''])
-    sheet.append(['水果（未细分）','待细分水果','另一省乙县','另一省','','乙县','','待补','','待补','名录','https://example.org','',''])
+    sheet.append(['柑橘','测试柑橘','另一省乙县','另一省','','乙县','','待补','','待补','名录','https://example.org','',''])
     book.save(path);return path
 
 

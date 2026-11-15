@@ -2,6 +2,7 @@ import argparse
 import csv
 import json
 import sqlite3
+import uuid
 from pathlib import Path
 from app.config import Settings
 from app.db import connect
@@ -10,9 +11,12 @@ from app.queries import summary, Filters
 
 def main():
     parser=argparse.ArgumentParser(description='Local database maintenance. No web export is provided.')
-    parser.add_argument('action',choices=['stats','backup','unresolved'])
+    parser.add_argument('action',choices=['stats','backup','unresolved','new-uid'])
     parser.add_argument('--output',type=Path)
     args=parser.parse_args()
+    if args.action=='new-uid':
+        print(uuid.uuid4().hex)
+        return
     path=Settings().db_path
     if args.action=='stats':
         with connect(path,True) as db:

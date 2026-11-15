@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import DataVMap from './DataVMap';
 import { createBoundaryProjection, geometryPath, type BoundaryCollection } from './datavGeometry';
@@ -82,6 +82,7 @@ beforeEach(() =>
   ),
 );
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   vi.unstubAllGlobals();
 });
@@ -134,6 +135,84 @@ it('fits all geometry including the unnamed southern feature without modifying c
   expect(JSON.stringify(boundary)).toBe(original);
 });
 
+it('switches to city/county points on zoom and opens statistics before applying a county filter', async () => {
+  const onSelect = vi.fn();
+  const point = {
+    county_code: '610629',
+    county: '洛川县',
+    province: '陕西省',
+    longitude: 108,
+    latitude: 35,
+    coordinate_system: 'DATAV_SOURCE',
+    record_count: 7,
+    estimated_count: 2,
+    sourced_count: 5,
+    verified_count: 0,
+    pending_count: 0,
+    categories: 2,
+    distribution: [
+      { category: '苹果', count: 6 },
+      { category: '梨', count: 1 },
+    ],
+  };
+  const single = {
+    ...point,
+    county_code: '610630',
+    county: '测试县',
+    longitude: 109,
+    record_count: 1,
+    categories: 1,
+    distribution: [{ category: '梨', count: 1 }],
+  };
+  render(
+    <DataVMap
+      config={config}
+      points={{
+        points: [],
+        unresolved_count: 8,
+        administrative_points: [point, single],
+        total_count: 8,
+      }}
+      province=""
+      county=""
+      onSelect={onSelect}
+    />,
+  );
+  await screen.findByRole('button', { name: '筛选陕西省' });
+  expect(screen.queryByRole('button', { name: '洛川县，7条水果记录' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '放大地图' }));
+  fireEvent.click(screen.getByRole('button', { name: '放大地图' }));
+  expect(
+    screen
+      .getByRole('button', { name: '测试县，1条水果记录' })
+      .querySelector('image')
+      ?.getAttribute('href'),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole('button', { name: '洛川县，7条水果记录' }).querySelector('text')?.textContent,
+  ).toBe('7');
+  vi.useFakeTimers();
+  fireEvent.mouseEnter(screen.getByRole('button', { name: '洛川县，7条水果记录' }));
+  fireEvent.mouseLeave(screen.getByRole('button', { name: '洛川县，7条水果记录' }));
+  fireEvent.mouseEnter(screen.getByRole('dialog', { name: '洛川县产区统计' }));
+  act(() => vi.advanceTimersByTime(300));
+  expect(screen.getByRole('dialog', { name: '洛川县产区统计' }).textContent).toContain('2 类水果');
+  expect(screen.getByRole('dialog', { name: '洛川县产区统计' }).textContent).not.toContain('估算');
+  vi.useRealTimers();
+  fireEvent.click(screen.getByRole('button', { name: '洛川县，7条水果记录' }));
+  expect(screen.getByRole('dialog', { name: '洛川县产区统计' }).textContent).toContain('苹果');
+  expect(
+    screen.getByRole('dialog', { name: '洛川县产区统计' }).querySelector('h3')?.textContent,
+  ).toBe('洛川县');
+  expect(
+    screen.getByRole('dialog', { name: '洛川县产区统计' }).querySelector('.popup-region')
+      ?.textContent,
+  ).toBe('陕西省');
+  expect(onSelect).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: '查看该县域水果' }));
+  expect(onSelect).toHaveBeenCalledWith(point);
+});
+
 it('shows one bubble per matched province even without county coordinates and filters on click', async () => {
   const onProvince = vi.fn();
   const points: MapPoints = {
@@ -178,18 +257,23 @@ it('shows one bubble per matched province even without county coordinates and fi
     />,
   );
   const bubble = await screen.findByRole('button', { name: '陕西省省级汇总，9条水果记录' });
+  expect(bubble.getAttribute('data-tier')).toBe('t1');
   expect(document.querySelectorAll('.province-bubble')).toHaveLength(2);
   expect(screen.getByText('已汇总 11 / 12 条 · 1 条产区待归属')).toBeTruthy();
   const radius = Number(bubble.querySelector('.bubble-fill')!.getAttribute('r'));
   const smaller = screen.getByRole('button', { name: '台湾省省级汇总，2条水果记录' });
+  expect(smaller.getAttribute('data-tier')).toBe('t3');
   expect(radius).toBeGreaterThan(Number(smaller.querySelector('.bubble-fill')!.getAttribute('r')));
   fireEvent.mouseEnter(bubble);
-  expect(screen.getByRole('tooltip').textContent).toContain('估算 5');
-  expect(screen.getByRole('tooltip').textContent).toContain('已核验 1');
+  expect(screen.getByRole('dialog', { name: '陕西省产区统计' }).textContent).toContain('9 条记录');
+  expect(
+    screen.getByRole('dialog', { name: '陕西省产区统计' }).querySelector('h3')?.textContent,
+  ).toBe('陕西省');
+  expect(screen.getByRole('button', { name: '查看该省水果' })).toBeTruthy();
   fireEvent.click(bubble);
   expect(onProvince).toHaveBeenCalledWith('陕西省');
   fireEvent.mouseLeave(bubble);
-  expect(screen.queryByRole('tooltip')).toBeNull();
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: '陕西省产区统计' })).toBeNull());
   fireEvent.keyDown(smaller, { key: 'Enter' });
   expect(onProvince).toHaveBeenLastCalledWith('台湾省');
   const filtered: MapPoints = {
@@ -216,11 +300,7 @@ it('shows one bubble per matched province even without county coordinates and fi
       onSelect={() => {}}
     />,
   );
-  expect(
-    screen
-      .getByRole('button', { name: '陕西省省级汇总，1条水果记录' })
-      .classList.contains('selected'),
-  ).toBe(true);
-  expect(document.querySelectorAll('.province-bubble')).toHaveLength(1);
-  expect(screen.getByText('已汇总 1 / 1 条')).toBeTruthy();
+  expect(screen.getByText('市县产区散点')).toBeTruthy();
+  expect(document.querySelectorAll('.province-bubble')).toHaveLength(0);
+  expect(screen.getByText('已定位 0 / 1 条')).toBeTruthy();
 });

@@ -16,6 +16,11 @@ CREATE TABLE IF NOT EXISTS fruit_records (
  content_hash TEXT NOT NULL,
  category TEXT NOT NULL,
  product_name TEXT NOT NULL,
+ display_status TEXT NOT NULL DEFAULT 'pending' CHECK(display_status IN ('visible','pending','hidden')),
+ name_type TEXT NOT NULL DEFAULT 'pending' CHECK(name_type IN ('cultivar','local_product','generic','trade_name','pending')),
+ variety_name TEXT NOT NULL DEFAULT '',
+ variety_source_name TEXT NOT NULL DEFAULT '',
+ variety_source_url TEXT NOT NULL DEFAULT '',
  full_origin TEXT NOT NULL,
  province TEXT NOT NULL DEFAULT '',
  city TEXT NOT NULL DEFAULT '',
@@ -73,8 +78,17 @@ CREATE TABLE IF NOT EXISTS fruit_curation (
  CHECK(duplicate_of IS NULL OR duplicate_of!=record_uid)
 );
 CREATE INDEX IF NOT EXISTS idx_curation_duplicate ON fruit_curation(duplicate_of);
-CREATE VIEW IF NOT EXISTS fruit_catalog AS
- SELECT r.id,r.record_uid,r.content_hash,r.category,r.product_name,
+CREATE TABLE IF NOT EXISTS fruit_descriptions (
+ record_uid TEXT PRIMARY KEY REFERENCES fruit_records(record_uid) ON DELETE CASCADE,
+ description TEXT NOT NULL,
+ source_name TEXT NOT NULL,
+ source_url TEXT NOT NULL,
+ scope TEXT NOT NULL DEFAULT '品种一般特征',
+ checked_at TEXT NOT NULL
+);
+DROP VIEW IF EXISTS fruit_catalog;
+CREATE VIEW fruit_catalog AS
+ SELECT r.id,r.record_uid,r.content_hash,r.category,r.product_name,r.display_status,r.name_type,
  CASE WHEN c.record_uid IS NULL THEN r.full_origin ELSE c.origin_display END full_origin,
  COALESCE(c.province_display,r.province) province,r.city,
  COALESCE(c.county_display,r.county) county,
@@ -89,5 +103,5 @@ CREATE VIEW IF NOT EXISTS fruit_catalog AS
  COALESCE(c.taste_source_url,'') taste_source_url,COALESCE(c.checked_at,'') checked_at,
  (SELECT COUNT(*) FROM fruit_curation d WHERE d.duplicate_of=r.record_uid)+1 merged_count
  FROM fruit_records r LEFT JOIN fruit_curation c ON c.record_uid=r.record_uid
- WHERE c.duplicate_of IS NULL;
-PRAGMA user_version=2;
+ WHERE c.duplicate_of IS NULL AND r.display_status='visible';
+PRAGMA user_version=3;

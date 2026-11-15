@@ -152,11 +152,17 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
     @app.get('/api/records/{record_id}')
     def detail(record_id: int):
         with connect(config.db_path, True) as db:
-            row = db.execute(f'SELECT {DETAIL_FIELDS} FROM fruit_catalog WHERE id=?', (record_id,)).fetchone()
+            row = db.execute(f'SELECT {DETAIL_FIELDS} FROM fruit_catalog r WHERE id=?', (record_id,)).fetchone()
             if row is None:
                 raise HTTPException(404, '记录不存在')
             result = dict(row)
             result['months'] = [r[0] for r in db.execute('SELECT month FROM fruit_record_months WHERE record_id=? ORDER BY month', (record_id,))]
+            # Merged rows may carry different official sources; expose all of them.
+            members=db.execute('''SELECT r.*,c.taste_source_name,c.taste_source_url FROM fruit_records r LEFT JOIN fruit_curation c USING(record_uid)
+                WHERE r.record_uid=? OR c.duplicate_of=? ORDER BY r.id''',(row['record_uid'],row['record_uid'])).fetchall()
+            result['sources']=[{'record_uid':m['record_uid'],'attribute':attribute,'name':m[prefix+'_source_name'],'url':m[prefix+'_source_url']}
+                for m in members for prefix,attribute in [('origin','产地'),('month','月份'),('variety','品种'),('taste','口味')]
+                if m[prefix+'_source_name'] or m[prefix+'_source_url']]
             return result
 
     @app.get('/_AMapService/{proxy_path:path}')

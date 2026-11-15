@@ -12,6 +12,15 @@ export interface PlacedProvinceBubble extends ProvinceBubble {
   radius: number;
 }
 
+export function provinceTierScale(bubbles: ProvinceAggregate[]) {
+  const maximum = Math.max(0, ...bubbles.map((bubble) => bubble.record_count));
+  return { maximum, lowMax: Math.ceil(maximum / 3), middleMax: Math.ceil((maximum * 2) / 3) };
+}
+
+export function provinceTier(count: number, scale: ReturnType<typeof provinceTierScale>) {
+  return count > scale.middleMax ? 't1' : count > scale.lowMax ? 't2' : 't3';
+}
+
 export function makeProvinceBubbles(
   boundary: BoundaryCollection,
   aggregates: ProvinceAggregate[],
