@@ -9,3 +9,4 @@ docs/diagrams/*.json text eol=lf
 docs/diagrams/*.svg text eol=lf
 docs/diagrams/*.py text eol=lf
 *.jpg binary
+*.gif binary

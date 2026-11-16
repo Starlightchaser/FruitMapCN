@@ -18,7 +18,9 @@ DIAGRAMS = {'data-architecture.json', 'data-architecture.svg', 'data-architectur
             'consumer-journey.json', 'consumer-journey.svg', 'consumer-journey.png'}
 SHOTS = {'01-overview.jpg', '02-season.jpg', '03-detail.jpg', '04-national.jpg',
          '05-overview-20261115.jpg', '06-region-20261115.jpg',
-         '07-filters-20261115.jpg', '08-detail-20261115.jpg'}
+         '07-filters-20261115.jpg', '08-detail-20261115.jpg',
+         'demo-01-map-zoom.gif', 'demo-02-zhejiang-november.gif',
+         'demo-03-linhai-detail.gif'}
 SAMPLE_PATH = 'data/sample/fruits.sample.json'
 
 
@@ -84,6 +86,10 @@ def inspect(entries):
                     errors.append('Unreviewed field in public sample')
                 if row.get('description') and set(row['description']) != {'description','source_name','source_url','scope','checked_at'}:
                     errors.append('Unreviewed description fields in public sample')
+        if path.endswith('.gif'):
+            if not content.startswith((b'GIF87a', b'GIF89a')):
+                errors.append('Invalid GIF signature in: ' + path)
+            continue
         if path.endswith(('.png', '.jpg', '.geojson')):
             continue
         value = content.decode('utf-8-sig')

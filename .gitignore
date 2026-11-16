@@ -61,6 +61,9 @@ __pycache__/
 !/docs/screenshots/06-region-20261115.jpg
 !/docs/screenshots/07-filters-20261115.jpg
 !/docs/screenshots/08-detail-20261115.jpg
+!/docs/screenshots/demo-01-map-zoom.gif
+!/docs/screenshots/demo-02-zhejiang-november.gif
+!/docs/screenshots/demo-03-linhai-detail.gif
 !/docs/diagrams/
 /docs/diagrams/*
 !/docs/diagrams/data-architecture.json
